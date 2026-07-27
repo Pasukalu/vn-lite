@@ -142,10 +142,72 @@ export interface BgmAsset {
 
 export const BGMS: BgmAsset[] = [
   { id: 'rain_loops', name: '雨声', mood: '忧郁' },
-  { id: 'piano_calm', name: '钢琴·宁静', mood: '平静' },
-  { id: 'upbeat', name: '轻快节奏', mood: '欢快' },
-  { id: 'tension', name: '紧张氛围', mood: '紧张' },
+  { id: 'calm_piano', name: '钢琴·宁静', mood: '平静' },
+  { id: 'tense_drum', name: '紧张鼓点', mood: '紧张' },
+  { id: 'sad_strings', name: '悲伤弦乐', mood: '悲伤' },
 ];
+
+// ===== CG 图鉴素材 =====
+
+export interface CGAsset {
+  id: string;
+  name: string;
+  css: string; // CSS background 用于缩略图预览
+}
+
+export const CGS: CGAsset[] = [
+  { id: 'cg_rain_meet', name: '雨中相遇', css: 'linear-gradient(135deg, #2a1f3d, #6b3a5a, #ec5b8e)' },
+  { id: 'cg_blackout', name: '停电瞬间', css: 'linear-gradient(135deg, #0d0d0d, #1a1a2e, #16213e)' },
+  { id: 'cg_starry_hands', name: '星空下的手', css: 'linear-gradient(135deg, #0a0e27, #1a1f4e, #fbbf24)' },
+  { id: 'cg_lonely_cocoa', name: '孤独的热可可', css: 'linear-gradient(135deg, #2a1f3d, #4a2c5a, #8b6f4a)' },
+  { id: 'cg_departure', name: '离去的背影', css: 'linear-gradient(135deg, #2a1f3d, #6b3a5a, #c9a96e)' },
+];
+
+const CG_MAP: Record<string, CGAsset> = Object.fromEntries(CGS.map((c) => [c.id, c]));
+
+/** 根据 CG id 获取 CSS 缩略图 */
+export function getCGCSS(id?: string): string {
+  if (!id) return 'linear-gradient(135deg, #1c1b29, #2a2540)';
+  return CG_MAP[id]?.css ?? 'linear-gradient(135deg, #1c1b29, #2a2540)';
+}
+
+/** 根据 CG id 获取名称 */
+export function getCGName(id: string): string {
+  return CG_MAP[id]?.name ?? id;
+}
+
+// ===== 图片覆盖层素材（@show/@hide 用） =====
+
+export interface ImageOverlayAsset {
+  id: string;
+  name: string;
+  svg: string;
+}
+
+export const IMAGE_OVERLAYS: ImageOverlayAsset[] = [
+  {
+    id: 'letter',
+    name: '信件',
+    svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="160" height="100" rx="4" fill="#f5e6c8" stroke="#c9a96e" stroke-width="2"/><path d="M20 24 L100 70 L180 24" stroke="#c9a96e" stroke-width="2" fill="none"/><text x="100" y="90" text-anchor="middle" fill="#8b6f4a" font-size="12" font-family="serif">致 最重要的你</text></svg>`,
+  },
+  {
+    id: 'phone',
+    name: '手机',
+    svg: `<svg viewBox="0 0 100 170" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="10" width="70" height="150" rx="10" fill="#1a1a2e" stroke="#6d5efc" stroke-width="2"/><rect x="22" y="22" width="56" height="120" rx="2" fill="#0d0d0d"/><text x="50" y="85" text-anchor="middle" fill="#6d5efc" font-size="10">新消息</text></svg>`,
+  },
+  {
+    id: 'photo',
+    name: '照片',
+    svg: `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="140" height="100" rx="4" fill="#fff" stroke="#ddd" stroke-width="1"/><rect x="20" y="20" width="120" height="70" fill="url(#photoGrad)"/><defs><linearGradient id="photoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec5b8e"/><stop offset="100%" stop-color="#6d5efc"/></linearGradient></defs><circle cx="60" cy="50" r="12" fill="#fde8d0"/><rect x="40" y="60" width="80" height="30" rx="4" fill="#10b981"/></svg>`,
+  },
+];
+
+const OVERLAY_MAP: Record<string, ImageOverlayAsset> = Object.fromEntries(IMAGE_OVERLAYS.map((o) => [o.id, o]));
+
+/** 获取图片覆盖层的 SVG */
+export function getImageOverlaySVG(id: string): string | undefined {
+  return OVERLAY_MAP[id]?.svg;
+}
 
 // ===== 素材库汇总 =====
 
@@ -153,4 +215,6 @@ export const ASSET_LIBRARY = {
   backgrounds: BACKGROUNDS,
   characters: CHARACTERS,
   bgms: BGMS,
+  cgs: CGS,
+  overlays: IMAGE_OVERLAYS,
 };

@@ -11,15 +11,33 @@ import { SAMPLE_SCRIPT } from './sample';
 
 /** 工具栏快捷插入项 */
 const TOOLBAR_ITEMS: { label: string; insert: string; desc: string }[] = [
-  { label: '@bg',    insert: '@bg ',              desc: '背景' },
-  { label: '@bgm',   insert: '@bgm ',             desc: '音乐' },
-  { label: '@char',  insert: '@char girl smile center\n', desc: '立绘' },
-  { label: '@clear', insert: '@clear char\n',     desc: '清场' },
-  { label: '@ending',insert: '@ending\n',         desc: '结局' },
-  { label: '#label', insert: '#label\n',          desc: '标签' },
-  { label: '-> jump',insert: '-> label\n',        desc: '跳转' },
-  { label: '- 选项', insert: '- 选项文本 -> label\n', desc: '选项' },
-  { label: '台词',   insert: '角色名: 台词内容\n', desc: '台词' },
+  { label: '@bg',      insert: '@bg ',                           desc: '背景' },
+  { label: '@scene',   insert: '@scene ',                        desc: '场幕切换' },
+  { label: '@bgm',     insert: '@bgm ',                          desc: '音乐' },
+  { label: '@sfx',     insert: '@sfx ',                          desc: '音效' },
+  { label: '@char',    insert: '@char girl smile center\n',      desc: '立绘' },
+  { label: '@clear',   insert: '@clear char\n',                  desc: '清场' },
+  { label: '@show',    insert: '@show letter center\n',          desc: '显示图片' },
+  { label: '@hide',    insert: '@hide letter\n',                 desc: '隐藏图片' },
+  { label: '@shake',   insert: '@shake\n',                       desc: '震动' },
+  { label: '@flash',   insert: '@flash\n',                       desc: '闪光' },
+  { label: '@pause',   insert: '@pause 1.5\n',                   desc: '暂停' },
+  { label: '@nvl',     insert: '@nvl on\n',                      desc: 'NVL旁白模式' },
+  { label: '@window',  insert: '@window hide\n',                 desc: '对话框显隐' },
+  { label: '@cg',      insert: '@cg cg_rain_meet\n',             desc: 'CG解锁' },
+  { label: '@ach',     insert: '@achievement first_meet\n',      desc: '触发成就' },
+  { label: '$ var',    insert: '$ var = 0\n',                    desc: '变量赋值' },
+  { label: '$ persist',insert: '$ persistent.var = 0\n',         desc: '持久化变量' },
+  { label: 'if/endif', insert: 'if condition\n  角色名: 条件成立时的台词\nendif\n', desc: '条件分支' },
+  { label: '#label',   insert: '#label\n',                       desc: '标签' },
+  { label: '-> jump',  insert: '-> label\n',                     desc: '跳转' },
+  { label: '- 选项',   insert: '- 选项文本 -> label\n',            desc: '选项' },
+  { label: '{b}粗体',  insert: '{b}加粗文字{/b}',                 desc: '富文本加粗' },
+  { label: '{i}斜体',  insert: '{i}斜体文字{/i}',                 desc: '富文本斜体' },
+  { label: '{color}',  insert: '{color=#ff0000}彩色文字{/color}', desc: '富文本颜色' },
+  { label: '@define',  insert: '@define character girl 少女 #ec5b8e\n', desc: '角色定义' },
+  { label: '@ending',  insert: '@ending\n',                      desc: '结局' },
+  { label: '台词',     insert: '角色名: 台词内容\n',               desc: '台词' },
 ];
 
 /** CodeMirror 主题（深色） */
@@ -50,6 +68,8 @@ const editorTheme = EditorView.theme({
   '.dsl-choice':  { color: '#fcd34d' },
   '.dsl-speaker': { color: '#f0abfc', fontWeight: '700' },
   '.dsl-comment': { color: '#4a4760', fontStyle: 'italic' },
+  '.dsl-keyword': { color: '#7dd3fc', fontWeight: '700' },
+  '.dsl-variable':{ color: '#86efac', fontWeight: '600' },
 });
 
 const editorExtensions = [

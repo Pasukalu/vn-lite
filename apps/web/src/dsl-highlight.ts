@@ -21,12 +21,18 @@ const CLASS_MAP: Record<string, string> = {
   choice: 'dsl-choice',
   speaker: 'dsl-speaker',
   comment: 'dsl-comment',
+  keyword: 'dsl-keyword',
+  variable: 'dsl-variable',
 };
 
 function highlightLine(line: string): { cls: string; end: number } | null {
   const trimmed = line.trim();
   if (trimmed === '') return null;
   if (trimmed.startsWith('//')) return { cls: CLASS_MAP.comment, end: line.length };
+  // 条件块关键字：if / elif / else / endif
+  if (/^(if|elif|else|endif)\b/.test(trimmed)) return { cls: CLASS_MAP.keyword, end: line.length };
+  // 变量赋值：$ var = ...
+  if (trimmed.startsWith('$ ')) return { cls: CLASS_MAP.variable, end: line.length };
   if (trimmed.startsWith('@')) return { cls: CLASS_MAP.command, end: line.length };
   if (trimmed.startsWith('#')) return { cls: CLASS_MAP.label, end: line.length };
   if (trimmed.startsWith('->')) return { cls: CLASS_MAP.jump, end: line.length };
