@@ -1,0 +1,21 @@
+{
+  "name": "vn-lite",
+  "private": true,
+  "version": "0.1.0",
+  "description": "轻量 Web 端视觉小说编辑器 + 发布平台",
+  "scripts": {
+    "dev": "pnpm --filter @vn-lite/web dev",
+    "build": "pnpm -r --filter=./packages/* build",
+    "build:web": "pnpm --filter @vn-lite/web build",
+    "preview": "pnpm --filter @vn-lite/web preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "devDependencies": {
+    "@vitest/ui": "^2.1.9",
+    "vitest": "^2.1.9"
+  }
+}
