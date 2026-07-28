@@ -10,9 +10,10 @@
 |--------|-------------|-----------|
 | ![编辑器](docs/screenshots/editor.png) | ![主菜单](docs/screenshots/main-menu.png) | ![游戏内](docs/screenshots/gameplay.png) |
 
-[![CI](https://github.com/user/vn-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/user/vn-lite)
+[![CI](https://github.com/Pasukalu/vn-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/Pasukalu/vn-lite)
 ![Tests](https://img.shields.io/badge/tests-323%20passed-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
+![Deploy](https://github.com/Pasukalu/vn-lite/actions/workflows/deploy.yml/badge.svg)
 
 ## 功能概览
 

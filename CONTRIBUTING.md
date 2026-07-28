@@ -6,7 +6,7 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/user/vn-lite.git
+git clone https://github.com/Pasukalu/vn-lite.git
 cd vn-lite
 
 # 安装依赖（需要 pnpm 9+）
