@@ -589,6 +589,12 @@ export class Engine {
       sideImage: this.sideImage,
       inventory: this.inventory,
       whileLoopContext: this.whileLoopContext,
+      callStack: this.callStack,
+      recordHistory: this.recordHistory,
+      triggeredAchievements: this.triggeredAchievements,
+      cgId: this.cgId,
+      pendingTimedChoice: this.pendingTimedChoice,
+      videoId: this.videoId,
     });
   }
 
@@ -606,6 +612,12 @@ export class Engine {
     this.sideImage = obj.sideImage;
     this.inventory = obj.inventory || {};
     this.whileLoopContext = obj.whileLoopContext || null;
+    this.callStack = obj.callStack || [];
+    this.recordHistory = obj.recordHistory !== false;
+    this.triggeredAchievements = obj.triggeredAchievements || [];
+    this.cgId = obj.cgId;
+    this.pendingTimedChoice = obj.pendingTimedChoice;
+    this.videoId = obj.videoId;
     return { ...this.state };
   }
 

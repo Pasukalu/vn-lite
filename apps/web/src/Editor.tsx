@@ -3,6 +3,7 @@ import CodeMirror from '@uiw/react-codemirror';
 import { EditorView, keymap } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { dslHighlight } from './dsl-highlight';
+import { parse } from '@vn-lite/script';
 import Preview from './Preview';
 import { buildShareURL } from './publish';
 import { exportAndDownload } from './export';
@@ -123,6 +124,15 @@ export default function Editor() {
   }, [script]);
 
   const preview = useMemo(() => <Preview script={script} />, [script]);
+
+  const parseErrors = useMemo(() => {
+    try {
+      const result = parse(script);
+      return result.errors || [];
+    } catch (e) {
+      return [{ line: 0, message: String(e), severity: 'error' as const }];
+    }
+  }, [script]);
 
   return (
     <div className="editor-layout">
@@ -251,6 +261,16 @@ export default function Editor() {
           </div>
         )}
         <div className={`preview-pane ${mobileTab === 'preview' ? 'show' : ''}`}>
+          {parseErrors.length > 0 && (
+            <div className="parse-errors">
+              {parseErrors.map((err, i) => (
+                <div key={i} className={`parse-error parse-error-${err.severity}`}>
+                  <span className="parse-error-line">L{err.line}</span>
+                  <span className="parse-error-msg">{err.message}</span>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="preview-wrapper">
             {preview}
           </div>

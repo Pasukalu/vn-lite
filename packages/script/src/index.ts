@@ -1,7 +1,7 @@
 import type {
   Script, ScriptNode, ChoiceOption, CommandKind,
   TransitionType, CharacterDef, IfNode, AchievementDef,
-  WhileNode, InputNode
+  WhileNode, InputNode, ParseError
 } from '@vn-lite/shared';
 
 /**
@@ -107,6 +107,7 @@ function parseChoiceCondition(rest: string): { text: string; target: string; con
 export function parse(source: string): Script {
   const lines = source.split(/\r?\n/);
   const nodes: ScriptNode[] = [];
+  const errors: ParseError[] = [];
   let title = 'Untitled';
   const characters: Record<string, CharacterDef> = {};
   const achievements: Record<string, AchievementDef> = {};
@@ -161,7 +162,10 @@ export function parse(source: string): Script {
     }
     if (line.startsWith('elif ')) {
       const top = scopeStack[scopeStack.length - 1];
-      if (!top || top.type !== 'if') continue; // 语法错误，忽略
+      if (!top || top.type !== 'if') {
+        errors.push({ line: lineIdx + 1, message: `elif 没有匹配的 if 块`, severity: 'error' });
+        continue;
+      }
       const condition = line.slice(5).trim();
       const branch = { condition, body: [] };
       top.node.branches.push(branch);
@@ -170,14 +174,20 @@ export function parse(source: string): Script {
     }
     if (line === 'else') {
       const top = scopeStack[scopeStack.length - 1];
-      if (!top || top.type !== 'if') continue;
+      if (!top || top.type !== 'if') {
+        errors.push({ line: lineIdx + 1, message: `else 没有匹配的 if 块`, severity: 'error' });
+        continue;
+      }
       top.node.elseBody = [];
       top.collecting = top.node.elseBody;
       continue;
     }
     if (line === 'endif') {
       const top = scopeStack.pop();
-      if (!top || top.type !== 'if') continue;
+      if (!top || top.type !== 'if') {
+        errors.push({ line: lineIdx + 1, message: `endif 没有匹配的 if 块`, severity: 'error' });
+        continue;
+      }
       pushNode(top.node);
       continue;
     }
@@ -191,7 +201,10 @@ export function parse(source: string): Script {
     }
     if (line === 'endwhile') {
       const top = scopeStack.pop();
-      if (!top || top.type !== 'while') continue;
+      if (!top || top.type !== 'while') {
+        errors.push({ line: lineIdx + 1, message: `endwhile 没有匹配的 while 块`, severity: 'error' });
+        continue;
+      }
       pushNode(top.node);
       continue;
     }
@@ -281,6 +294,13 @@ export function parse(source: string): Script {
           pushNode(inputNode);
           continue;
         }
+        // 语法错误：报告并跳过，不落入通用指令解析
+        errors.push({
+          line: lineIdx + 1,
+          message: `@input 语法错误: "${restStr}"。正确格式: @input <变量名> "提示文本" ["默认值"]`,
+          severity: 'error',
+        });
+        continue;
       }
 
       // 解析过渡效果
@@ -334,11 +354,31 @@ export function parse(source: string): Script {
     pushNode({ type: 'dialogue', text: line });
   }
 
+  // 检查未闭合的作用域块
+  for (const scope of scopeStack) {
+    if (scope.type === 'if') {
+      errors.push({
+        line: lines.length,
+        message: `if 块缺少 endif 闭合`,
+        severity: 'error',
+      });
+      // 仍然将未闭合的 if 节点推入，避免内容丢失
+      pushNode(scope.node);
+    } else if (scope.type === 'while') {
+      errors.push({
+        line: lines.length,
+        message: `while 块缺少 endwhile 闭合`,
+        severity: 'error',
+      });
+      pushNode(scope.node);
+    }
+  }
+
   // 建立 label → index 映射（只在顶层 nodes 中查找）
   const labels: Record<string, number> = {};
   nodes.forEach((n, i) => {
     if (n.type === 'label') labels[n.name] = i;
   });
 
-  return { title, nodes, labels, characters, achievements, cgs };
+  return { title, nodes, labels, characters, achievements, cgs, errors };
 }

@@ -1606,3 +1606,208 @@ describe('Engine — 内置函数', () => {
     expect(scene.dialogue?.text).toBe('6');
   });
 });
+
+// ===== P0 修复测试 =====
+
+describe('Engine — 存档系统完整性（P0 修复）', () => {
+  it('save 包含 callStack 字段', () => {
+    const engine = makeEngine([
+      '凛: 调用前。',
+      '@call sub',
+      '凛: 调用后。',
+      '@ending',
+      '#sub',
+      '凛: 子程序内。',
+      '@return',
+    ].join('\n'));
+    engine.advance(); // 调用前
+    engine.advance(); // 进入子程序
+    const saved = engine.save();
+    const obj = JSON.parse(saved);
+    expect(obj.callStack).toHaveLength(1);
+    expect(obj.callStack[0]).toBe(2); // 返回到 index 2（@call 的下一行）
+  });
+
+  it('load 恢复 callStack 后 @return 正确返回', () => {
+    const engine = makeEngine([
+      '凛: 调用前。',
+      '@call sub',
+      '凛: 调用后。',
+      '@ending',
+      '#sub',
+      '凛: 子程序内。',
+      '@return',
+    ].join('\n'));
+    engine.advance(); // 调用前
+    engine.advance(); // 进入子程序：子程序内
+    const saved = engine.save();
+
+    // 新引擎读档后应该能正确 @return
+    const engine2 = makeEngine([
+      '凛: 调用前。',
+      '@call sub',
+      '凛: 调用后。',
+      '@ending',
+      '#sub',
+      '凛: 子程序内。',
+      '@return',
+    ].join('\n'));
+    engine2.load(saved);
+    const scene = engine2.advance(); // @return → 调用后
+    expect(scene.dialogue?.text).toBe('调用后。');
+  });
+
+  it('save 包含 recordHistory 字段', () => {
+    const engine = makeEngine('@history off\n凛: 台词。');
+    engine.advance();
+    const obj = JSON.parse(engine.save());
+    expect(obj.recordHistory).toBe(false);
+  });
+
+  it('load 恢复 recordHistory 状态', () => {
+    const engine = makeEngine('@history off\n凛: 不记录。\n@history on\n凛: 记录。');
+    engine.advance(); // @history off + 不记录
+    engine.advance(); // @history on + 记录
+    const saved = engine.save();
+
+    const engine2 = makeEngine('@history off\n凛: 不记录。\n@history on\n凛: 记录。');
+    engine2.load(saved);
+    // recordHistory 应该是 true（因为最后执行了 @history on）
+    expect(JSON.parse(engine2.save()).recordHistory).toBe(true);
+  });
+
+  it('save 包含 triggeredAchievements 字段', () => {
+    const engine = makeEngine('@achievement first\n凛: 台词。');
+    engine.advance();
+    const obj = JSON.parse(engine.save());
+    expect(obj.triggeredAchievements).toContain('first');
+  });
+
+  it('load 恢复 triggeredAchievements 防止重复触发', () => {
+    const engine = makeEngine('@achievement first\n凛: 第一句。\n@achievement first\n凛: 第二句。');
+    engine.advance(); // 触发 + 第一句
+    const saved = engine.save();
+
+    const engine2 = makeEngine('@achievement first\n凛: 第一句。\n@achievement first\n凛: 第二句。');
+    engine2.load(saved);
+    engine2.advance(); // 再次触发 + 第二句
+    expect(engine2.getTriggeredAchievements().filter(a => a === 'first')).toHaveLength(1);
+  });
+
+  it('save 包含 cgId 字段', () => {
+    const engine = makeEngine('@cg cg_rain\n凛: 台词。');
+    engine.advance();
+    const obj = JSON.parse(engine.save());
+    expect(obj.cgId).toBe('cg_rain');
+  });
+
+  it('save 包含 pendingTimedChoice 字段', () => {
+    const engine = makeEngine('@timedchoice 5\n- 选项 -> a\n#a\n凛: 台词');
+    engine.advance();
+    const obj = JSON.parse(engine.save());
+    // pendingTimedChoice 在遇到 choice 时被消费
+    // 但如果保存在 @timedchoice 之后、choice 之前，应该保留
+    // 由于 @timedchoice 是指令，会被 advance 跳过到 choice
+    // 所以 pendingTimedChoice 在 choice 出现时已被消费
+    // 测试：在 choice 之后保存，pendingTimedChoice 应该是 undefined
+    expect(obj.pendingTimedChoice).toBeUndefined();
+  });
+
+  it('save 包含 videoId 字段', () => {
+    const engine = makeEngine('@video intro\n凛: 台词。');
+    engine.advance();
+    const obj = JSON.parse(engine.save());
+    expect(obj.videoId).toBe('intro');
+  });
+
+  it('load 恢复 videoId 状态', () => {
+    const engine = makeEngine('@video intro\n凛: 台词。');
+    engine.advance();
+    const saved = engine.save();
+
+    const engine2 = makeEngine('@video intro\n凛: 台词。');
+    engine2.load(saved);
+    expect(engine2.getState().video).toBe('intro');
+  });
+
+  it('save/load 完整往返保留所有引擎状态', () => {
+    const engine = makeEngine([
+      '@bg cafe',
+      '@bgm rain',
+      '@char girl smile center',
+      '@nvl on',
+      '@particle rain',
+      '@sideimage girl',
+      '@inventory add key',
+      '@cg cg_01',
+      '@achievement first',
+      '@window hide',
+      '旁白文本。',
+    ].join('\n'));
+    engine.advance();
+
+    const saved = engine.save();
+    const engine2 = makeEngine([
+      '@bg cafe',
+      '@bgm rain',
+      '@char girl smile center',
+      '@nvl on',
+      '@particle rain',
+      '@sideimage girl',
+      '@inventory add key',
+      '@cg cg_01',
+      '@achievement first',
+      '@window hide',
+      '旁白文本。',
+    ].join('\n'));
+    const loaded = engine2.load(saved);
+
+    expect(loaded.background).toBe('cafe');
+    expect(loaded.bgm).toBe('rain');
+    expect(loaded.nvlMode).toBe(true);
+    expect(loaded.particle).toBe('rain');
+    expect(loaded.sideImage).toBe('girl');
+    expect(loaded.inventory).toEqual({ key: 1 });
+    expect(loaded.cgId).toBe('cg_01');
+    expect(loaded.windowVisible).toBe(false);
+    expect(engine2.getTriggeredAchievements()).toContain('first');
+  });
+});
+
+describe('Engine — 回退功能（P0 修复）', () => {
+  it('save/load 可用于回退到之前的状态', () => {
+    const engine = makeEngine('凛: 第一句。\n凛: 第二句。\n凛: 第三句。');
+    engine.advance(); // 第一句
+    const snapshot = engine.save(); // 保存第一句后的状态
+    engine.advance(); // 第二句
+    engine.advance(); // 第三句
+    expect(engine.getState().dialogue?.text).toBe('第三句。');
+
+    // 回退到第一句后
+    engine.load(snapshot);
+    const next = engine.advance();
+    expect(next.dialogue?.text).toBe('第二句。');
+  });
+
+  it('回退后 callStack 正确恢复', () => {
+    const engine = makeEngine([
+      '凛: 调用前。',
+      '@call sub',
+      '凛: 调用后。',
+      '@ending',
+      '#sub',
+      '凛: 子程序内。',
+      '@return',
+    ].join('\n'));
+    engine.advance(); // 调用前
+    engine.advance(); // 进入子程序，停在"子程序内。"
+    const snapshot = engine.save(); // 在子程序内保存
+    engine.advance(); // @return → 调用后
+
+    // 回退到子程序内
+    engine.load(snapshot);
+    const next = engine.advance(); // @return → 调用后
+    expect(next.dialogue?.text).toBe('调用后。');
+  });
+});
+

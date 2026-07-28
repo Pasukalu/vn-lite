@@ -119,6 +119,16 @@ export type ScriptNode =
   | WhileNode
   | InputNode;
 
+/** 解析错误/警告 */
+export interface ParseError {
+  /** 行号（1-based） */
+  line: number;
+  /** 错误信息 */
+  message: string;
+  /** 严重程度 */
+  severity: 'error' | 'warning';
+}
+
 /** 解析后的完整脚本 */
 export interface Script {
   title: string;
@@ -130,6 +140,8 @@ export interface Script {
   achievements: Record<string, AchievementDef>;
   /** CG 定义：id → { name } */
   cgs: Record<string, string>;
+  /** 解析错误/警告列表 */
+  errors?: ParseError[];
 }
 
 /** 角色定义 */

@@ -48,7 +48,7 @@ export default function Player({ script }: { script?: string }) {
   const [effect, setEffect] = useState<'shake' | 'flash' | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
   const [achievementPopup, setAchievementPopup] = useState<string | null>(null);
-  const [sceneHistory, setSceneHistory] = useState<{ index: number; state: SceneState; vars: Record<string, any> }[]>([]);
+  const [sceneHistory, setSceneHistory] = useState<string[]>([]);
 
   // ===== 新功能状态 =====
   const [inputValue, setInputValue] = useState('');
@@ -101,12 +101,8 @@ export default function Player({ script }: { script?: string }) {
     const s = engine.getState();
     if (s.ended) return;
 
-    // 保存当前状态到历史（用于回退）
-    setSceneHistory((prev) => [...prev.slice(-30), {
-      index: engine['index'],
-      state: { ...s },
-      vars: engine.getVars(),
-    }]);
+    // 保存当前完整引擎状态到历史（用于回退）
+    setSceneHistory((prev) => [...prev.slice(-30), engine.save()]);
 
     const next = engine.advance();
     setScene(next);
@@ -129,11 +125,8 @@ export default function Player({ script }: { script?: string }) {
     const engine = engineRef.current;
     if (!engine) return;
 
-    setSceneHistory((prev) => [...prev.slice(-30), {
-      index: engine['index'],
-      state: { ...engine.getState() },
-      vars: engine.getVars(),
-    }]);
+    // 保存当前完整引擎状态到历史（用于回退）
+    setSceneHistory((prev) => [...prev.slice(-30), engine.save()]);
 
     const next = engine.choose(i);
     setScene(next);
@@ -153,22 +146,12 @@ export default function Player({ script }: { script?: string }) {
   const onBack = useCallback(() => {
     setSceneHistory((prev) => {
       if (prev.length === 0) return prev;
-      const last = prev[prev.length - 1];
       const engine = engineRef.current;
       if (!engine) return prev;
 
-      // 恢复引擎状态
-      engine.load(engine.save()); // 先保存当前
-      // 直接用历史快照恢复
-      // 由于引擎没有 public 的 index 设置方法，我们用 load 间接恢复
-      // 这里通过重新 load 一个包含历史 index 的 save string 来恢复
-      const restoreData = JSON.stringify({
-        index: last.index,
-        state: last.state,
-        vars: last.vars,
-        history: engine.getHistory().slice(0, -1),
-      });
-      engine.load(restoreData);
+      // 使用引擎的完整 save/load API 恢复状态
+      const lastSave = prev[prev.length - 1];
+      engine.load(lastSave);
       setScene(engine.getState());
       setHistory(engine.getHistory());
       return prev.slice(0, -1);
