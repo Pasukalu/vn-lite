@@ -833,7 +833,7 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #141320;
+  background: #18181f;
 }
 
 .editor-header {
@@ -841,8 +841,8 @@ html, body, #root {
   justify-content: space-between;
   align-items: center;
   padding: 0.7rem 1.2rem;
-  background: #1a1925;
-  border-bottom: 1px solid #2a2840;
+  background: #21212c;
+  border-bottom: 1px solid var(--border);
   z-index: 10;
 }
 
@@ -850,47 +850,52 @@ html, body, #root {
 
 .editor-logo {
   font-size: 1.1rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, #6d5efc, #ec5b8e);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.02em;
 }
 
 .editor-subtitle {
   font-size: 0.75rem;
-  color: #6b6885;
+  color: var(--text-muted);
   letter-spacing: 0.06em;
 }
 
 .editor-header-actions { display: flex; gap: 0.6rem; }
 
 .header-link {
-  background: rgba(255, 255, 255, 0.08);
-  color: #c4c0e8;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
   padding: 0.38rem 0.9rem;
   font-size: 0.8rem;
   cursor: pointer;
   transition: all 0.15s;
 }
 
-.header-link:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-
-.publish-btn {
-  background: linear-gradient(135deg, #6d5efc, #ec5b8e);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 0.38rem 1.1rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s;
+.header-link:hover {
+  background: rgba(168, 154, 217, 0.08);
+  border-color: rgba(168, 154, 217, 0.3);
+  color: var(--text-primary);
 }
 
-.publish-btn:hover { transform: scale(1.03); }
+.publish-btn {
+  background: rgba(168, 154, 217, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(168, 154, 217, 0.3);
+  border-radius: 4px;
+  padding: 0.38rem 1.1rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.publish-btn:hover {
+  background: rgba(168, 154, 217, 0.25);
+  color: var(--text-primary);
+}
 
 /* 工具栏 */
 .editor-toolbar {
@@ -898,16 +903,16 @@ html, body, #root {
   align-items: center;
   gap: 0.35rem;
   padding: 0.5rem 1.2rem;
-  background: #1a1925;
-  border-bottom: 1px solid #2a2840;
+  background: #21212c;
+  border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
 }
 
 .tool-btn {
-  background: rgba(109, 94, 252, 0.12);
-  color: #a78bfa;
-  border: 1px solid rgba(109, 94, 252, 0.2);
-  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
   padding: 0.28rem 0.6rem;
   font-size: 0.72rem;
   font-family: 'JetBrains Mono', monospace;
@@ -917,9 +922,9 @@ html, body, #root {
 }
 
 .tool-btn:hover {
-  background: rgba(109, 94, 252, 0.25);
-  border-color: #6d5efc;
-  color: #fff;
+  background: rgba(168, 154, 217, 0.1);
+  border-color: rgba(168, 154, 217, 0.3);
+  color: var(--accent);
 }
 
 .toolbar-spacer { flex: 1; }
@@ -927,18 +932,19 @@ html, body, #root {
 .mobile-tabs { display: none; gap: 0.3rem; }
 
 .mobile-tab {
-  background: rgba(255, 255, 255, 0.06);
-  color: #6b6885;
-  border: none;
-  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
   padding: 0.28rem 0.7rem;
   font-size: 0.75rem;
   cursor: pointer;
 }
 
 .mobile-tab.active {
-  background: rgba(109, 94, 252, 0.3);
-  color: #fff;
+  background: rgba(168, 154, 217, 0.15);
+  border-color: rgba(168, 154, 217, 0.3);
+  color: var(--accent);
 }
 
 /* 主体：左右分栏 */
@@ -958,8 +964,8 @@ html, body, #root {
 .preview-pane {
   flex: 1;
   overflow: hidden;
-  background: #0f0e1a;
-  border-left: 1px solid #2a2840;
+  background: #121218;
+  border-left: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -971,7 +977,7 @@ html, body, #root {
   width: 100%;
   max-width: 420px;
   aspect-ratio: 3/4;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
 }
@@ -996,9 +1002,9 @@ html, body, #root {
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #6b6885;
+  color: var(--text-muted);
   font-size: 0.85rem;
-  background: #1a1925;
+  background: #21212c;
 }
 
 .preview-error {
@@ -1012,7 +1018,7 @@ html, body, #root {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #ec5b8e;
+  background: var(--accent-pink);
   color: #fff;
   font-size: 1.1rem;
   font-weight: 700;
@@ -1024,7 +1030,7 @@ html, body, #root {
 .preview-error-msg {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.72rem;
-  color: #ec5b8e;
+  color: var(--accent-pink);
   word-break: break-word;
 }
 
@@ -1042,8 +1048,8 @@ html, body, #root {
 .preview-char {
   width: 70px;
   height: 140px;
-  border: 1.5px dashed rgba(255, 255, 255, 0.3);
-  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
   background: rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;

@@ -1,69 +1,231 @@
-# vn-lite
+# VN-Lite
 
-轻量 Web 端视觉小说编辑器 + 发布平台。
+轻量级 Web 端视觉小说引擎 + 编辑器，Ren'Py 启发的文本 DSL，零外部资源依赖。
 
-打开浏览器就写，像写小说，一键生成可分享链接——只做 LetsGal 不碰的那个轻场景。
+打开浏览器就写，像写小说一样创作互动叙事——支持变量、条件分支、循环、持久化存档、CG 图鉴、成就系统、粒子特效等完整功能。
+
+## 功能概览
+
+### 引擎核心
+- **文本 DSL 脚本语言** — 变量、条件分支（if/elif/else）、循环（while）、子程序调用（@call/@return）、跳转锚点
+- **表达式引擎** — 算术运算、比较运算、逻辑运算、文本插值 `{var}`
+- **内置函数** — `random(min,max)`、`len(str)`、`upper(str)`、`lower(str)`、`abs(n)`、`floor(n)`、`ceil(n)`
+- **持久化变量** — `persistent.var` 跨周目保存，支持成就/CG 解锁追踪
+
+### 叙事系统
+- **角色立绘** — 表情系统、位置控制（left/center/right）、入场动画、角色变换（scale/alpha/x/y/rotate）
+- **背景场景** — 8 种内置背景、场景过渡效果（dissolve/fade/slide/wipe/blinds/pixellate）
+- **NVL 旁白模式** — 累积式文本显示，适合长段旁白
+- **富文本格式** — `{b}加粗{/b}`、`{i}斜体{/i}`、`{color=#hex}颜色{/color}`、`{size=N}字号{/size}`、`{s}震动{/s}`
+- **打字机效果** — 可调速度，点击跳过
+
+### 游戏系统
+- **物品栏** — `@inventory add/remove` 物品管理，实时显示
+- **限时选项** — `@timedchoice` 倒计时选择，超时自动选择
+- **文本输入** — `@input` 玩家输入姓名/回答，支持持久化存储
+- **粒子/天气特效** — 雨、雪、樱花、萤火虫
+- **侧边头像** — `@sideimage` 对话框旁显示角色半身像
+- **屏幕特效** — 震动（@shake）、闪光（@flash）、窗口显隐（@window）
+- **图片覆盖层** — `@show/@hide` 显示信件、手机、照片等道具图
+
+### 音频系统
+- **三通道音频** — BGM（背景音乐）、SFX（音效）、Voice（语音）
+- **独立音量控制** — 设置面板实时调节
+- **Web Audio API** — 纯代码生成音色，零外部音频文件
+
+### UI 系统（Ren'Py 风格）
+- **主菜单** — 极简设计，开始/继续/额外内容/设置
+- **对话框** — 半透明磨砂背景，金色说话人标签
+- **快捷菜单** — 自动播放、跳过、存档、读档、设置、历史
+- **设置面板** — BGM/SFX/Voice 音量、文字速度、自动播放速度、全屏
+- **存档/读档** — 多槽位存档（localStorage 持久化）、自动存档、快速存档
+- **历史回顾** — 已读对话回看
+- **CG 图鉴** — 解锁的 CG 缩略图画廊
+- **成就系统** — 成就解锁通知 + 成就列表
+- **额外内容** — 结局回顾、游玩统计（次数/时长/步数）
+- **开发者控制台** — Shift+D 切换，查看变量/持久化/物品栏
+
+### 编辑器
+- **CodeMirror 代码编辑器** — 自定义 DSL 语法高亮
+- **工具栏快捷插入** — 一键插入指令模板
+- **实时预览** — 编辑器与播放器共享 `@vn-lite/runtime`，所见即所得
+- **素材库面板** — 背景预览、角色立绘、BGM 列表
+- **一键发布** — 脚本编码到 URL hash，生成可分享链接（零后端）
+- **导出单 HTML** — 离线可玩的独立 HTML 文件
 
 ## 架构
 
 ```
 vn-lite/
 ├─ apps/
-│  └─ web/            # 播放器（Phase 1）/ 编辑器（Phase 2）
+│  └─ web/                  # React 前端（编辑器 + 播放器）
+│     ├─ src/
+│     │   ├─ Editor.tsx         # 编辑器（CodeMirror + 预览 + 素材库）
+│     │   ├─ Player.tsx         # 全屏播放器（主菜单 + 游戏 + 所有 UI 面板）
+│     │   ├─ Preview.tsx        # 编辑器内嵌预览组件
+│     │   ├─ MainMenu.tsx       # 主菜单
+│     │   ├─ SettingsPanel.tsx  # 设置面板
+│     │   ├─ SaveLoadPanel.tsx  # 存档/读档面板
+│     │   ├─ HistoryPanel.tsx   # 历史回顾
+│     │   ├─ QuickMenu.tsx      # 快捷菜单
+│     │   ├─ CGGallery.tsx      # CG 图鉴
+│     │   ├─ AchievementsPanel.tsx # 成就面板
+│     │   ├─ ExtrasMenu.tsx     # 额外内容菜单
+│     │   ├─ RichText.tsx       # 富文本渲染
+│     │   ├─ assets.ts          # 内置素材库（SVG/渐变生成）
+│     │   ├─ useAudio.ts        # 音频系统 Hook
+│     │   ├─ useSettings.ts     # 设置持久化 Hook
+│     │   ├─ useSaveSlots.ts    # 存档槽位 Hook
+│     │   ├─ usePersistent.ts   # 持久化数据 Hook
+│     │   ├─ useTypewriter.ts   # 打字机效果 Hook
+│     │   ├─ sample.ts          # 示例脚本
+│     │   ├─ publish.ts         # 分享链接编码/解码
+│     │   └─ export.ts          # 导出独立 HTML
 ├─ packages/
-│  ├─ shared/         # 脚本节点类型 + 场景状态（前后端共享）
-│  ├─ script/         # 脚本解析器（文本 DSL → 节点图）
-│  └─ runtime/        # 运行时引擎（状态机 + 分支 + 存档）
+│  ├─ shared/               # 类型定义（前后端共享）
+│  ├─ script/               # 脚本解析器（文本 DSL → 节点图）
+│  └─ runtime/              # 运行时引擎（状态机 + 分支 + 存档）
 └─ pnpm-workspace.yaml
 ```
 
-核心约束：编辑器预览与播放器共享同一个 `@vn-lite/runtime` 包——"所见即所得"由架构保证，而非靠对齐。
+核心约束：编辑器预览与播放器共享同一个 `@vn-lite/runtime` Engine 类——"所见即所得"由架构保证。
 
-## 脚本格式
+## 脚本语法
 
-极简文本 DSL，会写 Markdown 的人五分钟上手：
+### 基础指令
 
 ```
-@title 标题
-@bg 背景
-@bgm 音乐
-@char 角色 表情 位置       # left | center | right
-@clear [char|bg]           # 清场
-@ending                    # 标记结局
-#label                     # 跳转锚点
--> label                   # 无条件跳转
-- 选项文本 -> label         # 选项（连续多行合并）
-角色名: 台词                # 带说话人
-纯文本行                    # 无说话人的台词
-// 注释
+@title 标题                         设置作品标题
+@define character id 名称 #色值      定义角色
+@define achievement id 名称 描述     定义成就
+@define cg id 名称                   定义 CG 图鉴条目
+@bg <id> [:dissolve 0.5]            设置背景（可带过渡效果）
+@scene <id> [:fade 1.0]             场幕切换（清场+换背景+过渡）
+@bgm <id>                           播放 BGM
+@sfx <id>                           播放音效
+@voice <id>                         播放语音
+@stop [bgm|sfx|voice|all]           停止音频
+@char <id> <表情> <位置> [:过渡]     显示/更新立绘
+@clear [char|bg|all]                清除舞台
+```
+
+### 叙事指令
+
+```
+@show <id> [位置]                   显示图片覆盖层
+@hide <id>                          隐藏图片覆盖层
+@shake                              屏幕震动
+@flash                              闪光效果
+@pause <秒>                         暂停（自动继续）
+@nvl on|off|clear                   NVL 旁白模式
+@window show|hide                   对话框显隐
+@ending                             标记结局
+@history on|off                     控制历史记录
+@call <label>                       调用子程序
+@return                             从子程序返回
+```
+
+### 游戏系统指令
+
+```
+@input <var> "提示" ["默认值"]       文本输入
+@input persistent.<var> "提示"       持久化文本输入
+@particle rain|snow|sakura|firefly|off  粒子/天气效果
+@weather rain|snow|clear             天气效果（同 @particle）
+@sideimage <char_id>                设置侧边头像
+@sideimage off                      清除侧边头像
+@inventory add <item> [count]       添加物品
+@inventory remove <item> [count]    移除物品
+@timedchoice <秒>                   设置下一个选项的倒计时
+@transform <char_id> <prop> <value> 角色变换（scale/alpha/x/y/rotate）
+@video <id>                         播放视频
+@achievement <id>                   触发成就
+@cg <id>                            标记当前 CG（解锁图鉴）
+```
+
+### 变量与流程控制
+
+```
+$ var = expression                  变量赋值
+$ persistent.var = expression       持久化变量赋值（跨周目保存）
+if condition                        条件块开始
+elif condition                      否则如果
+else                                否则
+endif                               条件块结束
+while condition                     循环块开始
+endwhile                            循环块结束
+```
+
+### 跳转与选项
+
+```
+#<label>                             定义跳转锚点
+-> <label>                           无条件跳转
+- 选项文本 -> label [if condition]    选项（连续多行合并，可带条件）
+角色名: 台词                          带说话人的台词（支持 {var} 插值）
+纯文本行                              无说话人的台词
+// 注释                              单行注释
+```
+
+### 富文本标签
+
+```
+{b}加粗{/b}                          加粗
+{i}斜体{/i}                          斜体
+{color=#ff0000}红色{/color}          指定颜色
+{size=20}大字{/size}                 指定字号
+{s}震动{/s}                          震动效果
+```
+
+### 内置函数
+
+```
+random(min, max)                     随机整数
+len(str)                             字符串长度
+upper(str) / lower(str)             大小写转换
+abs(n) / floor(n) / ceil(n)         数学函数
 ```
 
 ## 开发
 
 ```bash
-pnpm install
-pnpm dev          # 启动编辑器 http://localhost:5173
-pnpm test         # 运行单元测试（58 个用例）
-pnpm test:watch   # 监听模式
-pnpm build:web    # 构建生产版本
+pnpm install              # 安装依赖
+pnpm dev                  # 启动开发服务器 http://localhost:5174
+pnpm test                 # 运行单元测试（270 个用例）
+pnpm test:watch           # 监听模式
+pnpm build:web            # 构建生产版本
 ```
+
+### 键盘快捷键（播放器内）
+
+| 按键 | 功能 |
+|------|------|
+| Space / Enter | 推进对话 |
+| A | 切换自动播放 |
+| S | 切换跳过模式 |
+| Ctrl+S | 快速存档 |
+| ↑ / Backspace | 回退 |
+| Shift+D | 开发者控制台 |
 
 ## 测试
 
-核心逻辑（脚本解析器 + 运行时引擎）由 Vitest 单元测试覆盖，共 58 个用例：
+核心逻辑（脚本解析器 + 运行时引擎）由 Vitest 单元测试覆盖，共 270 个用例：
 
-- `packages/script/src/parser.test.ts` — 25 个：指令解析、台词识别、选项合并、标签映射、完整脚本
-- `packages/runtime/src/engine.test.ts` — 33 个：状态推进、指令执行、跳转分支、结局判定、不可变性、存档读档、重玩、边界情况
+- `packages/script/src/parser.test.ts` — 103 个：指令解析、台词识别、选项合并、标签映射、条件分支、while 循环、文本输入、持久化变量、成就/CG 定义、完整脚本
+- `packages/runtime/src/engine.test.ts` — 167 个：状态推进、指令执行、跳转分支、结局判定、不可变性、存档读档、重玩、while 循环执行、输入处理、粒子效果、物品栏、限时选项、角色变换、内置函数、边界情况
 
 CI 通过 GitHub Actions 自动运行测试 + 构建（`.github/workflows/ci.yml`）。
 
-## 阶段
+## 技术栈
 
-- **Phase 1 · 运行时 + 播放器** ✅：脚本解析、DOM 渲染、分支跳转、存档。验收：含两个结局的短篇能完整播放。
-- **Phase 2 · 编辑器 + 发布** ✅：CodeMirror 写作区、工具栏快捷插入、内嵌实时预览、发布为可分享链接（脚本编码到 URL hash，零后端）。
-- **Phase 3 · 打磨** ✅：内置素材库（8 背景 + 4 角色 SVG + 4 BGM）、打字机效果、阅读统计（时长 + 步数 + 结局计数）、导出单 HTML（离线可玩）、移动端适配。
-- **Phase 4 · 工程化** ✅：Vitest 单元测试（58 用例覆盖解析器 + 引擎）、GitHub Actions CI（测试 + 构建自动化）。
+- **Monorepo** — pnpm workspaces
+- **前端** — React 18 + TypeScript + Vite
+- **代码编辑器** — CodeMirror 6
+- **测试** — Vitest
+- **CI/CD** — GitHub Actions
+- **音频** — Web Audio API
+- **素材** — 纯代码生成（SVG + CSS 渐变），零外部资源依赖
 
-> 渲染层说明：Phase 1 先用 DOM 跑通"解析→状态机→渲染"闭环，验证脚本格式与分支逻辑；PixiJS 渲染器在闭环稳定后接入，渲染层已做接口隔离。
+## License
 
-> 编辑器预览与播放器共享同一个 `@vn-lite/runtime` 包——"所见即所得"由架构保证，而非靠对齐。
+MIT
