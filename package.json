@@ -1,7 +1,7 @@
 {
   "name": "vn-lite",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "轻量 Web 端视觉小说编辑器 + 发布平台",
   "scripts": {
     "dev": "pnpm --filter @vn-lite/web dev",

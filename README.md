@@ -5,7 +5,7 @@
 打开浏览器就写，像写小说一样创作互动叙事——支持变量、条件分支、循环、持久化存档、CG 图鉴、成就系统、粒子特效、国际化等完整功能。
 
 [![CI](https://github.com/user/vn-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/user/vn-lite)
-![Tests](https://img.shields.io/badge/tests-292%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-323%20passed-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 ## 功能概览
@@ -56,6 +56,10 @@
 - **增强转场效果** — GPU 加速 CSS 动画（dissolve/fade/slide/zoom/wipe/blinds/pixellate）
 - **包体积优化** — React.lazy 懒加载 + manualChunks 代码分割，播放器页面 ~285KB
 - **一键导出** — Vite 插件打包完整引擎为 IIFE，导出独立 HTML 离线可玩
+- **性能优化** — React.memo 组件记忆化、useMemo/useCallback 稳定引用、虚拟列表、LRU 富文本缓存
+- **E2E 测试** — Playwright 端到端测试覆盖编辑器、播放器、完整游戏流程（31 个用例）
+- **响应式设计** — 移动端/平板自适应布局
+- **错误边界** — 优雅的错误处理与恢复
 
 ### 编辑器
 - **CodeMirror 代码编辑器** — 自定义 DSL 语法高亮
@@ -92,9 +96,13 @@ vn-lite/
 │     │   │   ├─ useGameEffects.ts   # 游戏效果与副作用
 │     │   │   ├─ useAudioSync.ts     # 音频同步
 │     │   │   └─ useKeyboardShortcuts.ts # 键盘快捷键
-│     │   ├─ components/        # 独立组件（P1 重构）
+│     │   ├─ components/        # 独立组件（P1 重构 + P4 性能优化）
 │     │   │   ├─ DevConsole.tsx      # 开发者控制台
-│     │   │   └─ InputDialog.tsx     # 文本输入对话框
+│     │   │   ├─ InputDialog.tsx     # 文本输入对话框
+│     │   │   ├─ StageParts.tsx      # memo 化舞台子组件（性能优化）
+│     │   │   └─ LoadingScreen.tsx   # 加载动画组件
+│     │   ├─ hooks/
+│     │   │   ├─ useVirtualList.ts   # 虚拟列表（长列表性能优化）
 │     │   ├─ audio/             # 音频模块（P1 重构）
 │     │   │   ├─ synthesizers.ts     # Web Audio 音色合成
 │     │   │   └─ utils.ts            # 音频工具函数
@@ -121,6 +129,11 @@ vn-lite/
 │           ├─ tokenizer.ts         # 词法分析器
 │           ├─ evaluator.ts         # 表达式求值
 │           └─ interpolate.ts       # 文本插值
+├─ e2e/                        # E2E 端到端测试（Playwright）
+│  ├─ editor.spec.ts              # 编辑器测试（10 个）
+│  ├─ player.spec.ts              # 播放器测试（10 个）
+│  └─ game-flow.spec.ts           # 完整游戏流程测试（11 个）
+├─ playwright.config.ts        # Playwright 配置
 └─ pnpm-workspace.yaml
 ```
 
@@ -235,6 +248,9 @@ pnpm install              # 安装依赖
 pnpm dev                  # 启动开发服务器
 pnpm test                 # 运行单元测试（292 个用例）
 pnpm test:watch           # 监听模式
+pnpm test:e2e             # 运行 E2E 端到端测试（31 个用例）
+pnpm test:e2e:ui          # E2E 测试可视化界面
+pnpm test:all             # 运行全部测试（单元 + E2E）
 pnpm build:web            # 构建生产版本
 ```
 
@@ -251,19 +267,33 @@ pnpm build:web            # 构建生产版本
 
 ## 测试
 
+### 单元测试（Vitest）
+
 核心逻辑（脚本解析器 + 运行时引擎）由 Vitest 单元测试覆盖，共 292 个用例：
 
 - `packages/script/src/parser.test.ts` — 112 个：指令解析、台词识别、选项合并、标签映射、条件分支、while 循环、文本输入、持久化变量、成就/CG 定义、@meta 元数据、完整脚本
 - `packages/runtime/src/engine.test.ts` — 180 个：状态推进、指令执行、跳转分支、结局判定、不可变性、存档读档、重玩、while 循环执行、输入处理、粒子效果、物品栏、限时选项、角色变换、内置函数、边界情况
 
-CI 通过 GitHub Actions 自动运行测试 + 构建（`.github/workflows/ci.yml`）。
+### E2E 端到端测试（Playwright）
+
+完整用户流程由 Playwright E2E 测试覆盖，共 31 个用例：
+
+- `e2e/editor.spec.ts` — 10 个：编辑器加载、工具栏插入、实时预览、素材库、发布功能、语法错误处理、移动端标签切换
+- `e2e/player.spec.ts` — 10 个：主菜单、对话推进、选项选择、存档/读档、设置面板、历史回顾、快捷菜单、自动播放、返回菜单
+- `e2e/game-flow.spec.ts` — 11 个：NVL 模式、粒子特效、输入对话框、选项分支、限时选项、物品栏、回退、完整通关、重新开始、键盘快捷键、控制台无错误
+
+### CI/CD
+
+CI 通过 GitHub Actions 自动运行单元测试 + E2E 测试 + 构建（`.github/workflows/ci.yml`）：
+- `test` job — Vitest 单元测试 + Vite 构建
+- `e2e` job — Playwright 端到端测试（含浏览器安装 + 测试报告上传）
 
 ## 技术栈
 
 - **Monorepo** — pnpm workspaces
 - **前端** — React 18 + TypeScript + Vite
 - **代码编辑器** — CodeMirror 6
-- **测试** — Vitest
+- **测试** — Vitest（单元）+ Playwright（E2E）
 - **CI/CD** — GitHub Actions
 - **音频** — Web Audio API
 - **素材** — 纯代码生成（SVG + CSS 渐变），零外部资源依赖
