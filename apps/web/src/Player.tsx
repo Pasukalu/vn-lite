@@ -161,7 +161,7 @@ export default function Player({ script }: { script?: string }) {
           hasSave={slots.some((s) => s !== null)}
           hasExtras={persistentData.endings.length > 0 || persistentData.unlockedCGs.length > 0 || persistentData.unlockedAchievements.length > 0}
           t={t}
-          onStart={game.initEngine}
+          onStart={() => { game.initEngine(); setView('playing'); }}
           onLoad={() => setOverlay('load')}
           onExtras={() => setView('extras')}
           onSettings={() => setOverlay('settings')}
