@@ -1,0 +1,377 @@
+/* =====================================================================
+   responsive.css — 移动端 / 平板 响应式适配
+   断点：768px（手机）、1024px（平板）
+   ===================================================================== */
+
+/* ===== 手机端：播放器 ===== */
+@media (max-width: 768px) {
+  /* 顶部栏精简 */
+  .topbar {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.72rem;
+  }
+
+  .topbar-left .back-edit {
+    font-size: 0.72rem;
+  }
+
+  .topbar-left .title {
+    font-size: 0.78rem;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .actions .stat-info {
+    font-size: 0.68rem;
+  }
+
+  /* 对话框 */
+  .dialogue-box {
+    margin: 0 0.6rem 3.5rem;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+  }
+
+  .dialogue-speaker {
+    font-size: 0.82rem;
+  }
+
+  .dialogue-text {
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .prompt {
+    font-size: 0.68rem;
+    bottom: 0.4rem;
+  }
+
+  /* 选项 */
+  .choices {
+    gap: 0.5rem;
+    padding: 0 1rem;
+    margin-bottom: 4rem;
+  }
+
+  .choice {
+    padding: 0.6rem 1rem;
+    font-size: 0.84rem;
+    border-radius: 8px;
+  }
+
+  /* 限时选项 */
+  .timed-choice-label {
+    font-size: 0.78rem;
+  }
+
+  /* 结局画面 */
+  .ending {
+    padding: 1.5rem 1.2rem;
+  }
+
+  .ending-label {
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+  }
+
+  .ending-text {
+    font-size: 0.88rem;
+    line-height: 1.8;
+  }
+
+  .ending-playtime {
+    font-size: 0.72rem;
+  }
+
+  .ending-btn {
+    padding: 0.5rem 1.2rem;
+    font-size: 0.82rem;
+  }
+
+  /* 立绘 */
+  .char {
+    transform: scale(0.75);
+    transform-origin: bottom center;
+  }
+
+  .char.pos-left {
+    left: -5%;
+  }
+
+  .char.pos-right {
+    right: -5%;
+  }
+
+  /* NVL 模式 */
+  .nvl-box {
+    margin: 0 0.6rem;
+    padding: 1rem;
+    border-radius: 10px;
+  }
+
+  .nvl-line {
+    font-size: 0.84rem;
+    line-height: 1.7;
+  }
+
+  /* 物品栏 */
+  .inventory-bar {
+    top: 2.5rem;
+    right: 0.4rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    gap: 0.4rem;
+  }
+
+  .inv-item {
+    font-size: 0.72rem;
+    padding: 0.15rem 0.4rem;
+  }
+
+  /* 成就弹窗 */
+  .achievement-popup {
+    top: 3rem;
+    right: 0.5rem;
+    left: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+  }
+
+  .ach-popup-icon {
+    font-size: 1.1rem;
+  }
+
+  .ach-popup-label {
+    font-size: 0.68rem;
+  }
+
+  .ach-popup-name {
+    font-size: 0.82rem;
+  }
+
+  /* 快捷菜单 */
+  .quick-menu {
+    gap: 0.2rem;
+    padding: 0.3rem 0.5rem;
+    bottom: 0.4rem;
+  }
+
+  .quick-btn {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+  }
+
+  /* 侧边头像 */
+  .side-image {
+    width: 60px;
+    bottom: 3.5rem;
+    left: 0.4rem;
+  }
+}
+
+/* ===== 手机端：面板 ===== */
+@media (max-width: 768px) {
+  .settings-panel,
+  .save-load-panel,
+  .history-panel,
+  .vn-panel {
+    width: 94vw;
+    max-height: 88vh;
+    padding: 1.2rem;
+    border-radius: 12px;
+  }
+
+  .panel-header {
+    margin-bottom: 1rem;
+  }
+
+  .panel-header h2,
+  .panel-title {
+    font-size: 0.95rem;
+  }
+
+  .setting-row {
+    padding: 0.5rem 0;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .setting-label {
+    font-size: 0.82rem;
+    width: 100%;
+  }
+
+  .setting-slider {
+    width: 100%;
+  }
+
+  .setting-value {
+    font-size: 0.72rem;
+  }
+
+  /* 存档面板单列 */
+  .slot-grid {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .slot-card {
+    padding: 0.7rem;
+  }
+
+  .slot-title {
+    font-size: 0.82rem;
+  }
+
+  .slot-preview {
+    font-size: 0.72rem;
+  }
+
+  /* CG 图鉴单列 */
+  .cg-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.6rem;
+  }
+
+  /* 统计网格单列 */
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* 历史面板 */
+  .history-text {
+    font-size: 0.82rem;
+  }
+
+  /* 错误边界 */
+  .error-boundary-content {
+    padding: 1.5rem;
+  }
+
+  .error-boundary-title {
+    font-size: 1.15rem;
+  }
+
+  .error-boundary-btn {
+    padding: 0.5rem 1.2rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* ===== 平板端：播放器 ===== */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .dialogue-box {
+    margin: 0 1.5rem 4rem;
+    padding: 1.2rem 1.5rem;
+  }
+
+  .char {
+    transform: scale(0.88);
+  }
+
+  .choices {
+    padding: 0 2rem;
+  }
+}
+
+/* ===== 手机端：主菜单 ===== */
+@media (max-width: 768px) {
+  .main-menu-title {
+    font-size: 1.6rem;
+  }
+
+  .main-menu-subtitle {
+    font-size: 0.72rem;
+  }
+
+  .main-menu-description {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    padding: 0 1rem;
+  }
+
+  .main-menu-buttons {
+    gap: 0.5rem;
+  }
+
+  .main-menu-btn {
+    padding: 0.6rem 2rem;
+    font-size: 0.88rem;
+    letter-spacing: 0.12em;
+  }
+
+  .main-menu-meta {
+    flex-direction: column;
+    gap: 0.3rem;
+    align-items: center;
+  }
+
+  .main-menu-footer {
+    font-size: 0.65rem;
+  }
+}
+
+/* ===== 加载画面 ===== */
+@media (max-width: 768px) {
+  .loading-text {
+    font-size: 1.1rem;
+  }
+
+  .loading-bar {
+    width: 140px;
+  }
+}
+
+/* ===== 触摸设备优化 ===== */
+@media (hover: none) and (pointer: coarse) {
+  /* 增大触摸目标 */
+  .choice {
+    min-height: 44px;
+  }
+
+  .quick-btn {
+    min-height: 36px;
+    min-width: 36px;
+  }
+
+  .main-menu-btn {
+    min-height: 44px;
+  }
+
+  .panel-close {
+    width: 32px;
+    height: 32px;
+  }
+
+  .slot-card {
+    min-height: 44px;
+  }
+
+  .error-boundary-btn {
+    min-height: 44px;
+  }
+}
+
+/* ===== 横屏手机 ===== */
+@media (max-width: 900px) and (orientation: landscape) {
+  .dialogue-box {
+    margin-bottom: 2.5rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .dialogue-text {
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .char {
+    transform: scale(0.65);
+  }
+
+  .quick-menu {
+    bottom: 0.2rem;
+  }
+}

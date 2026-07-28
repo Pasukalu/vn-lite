@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import Editor from './Editor';
+import ErrorBoundary from './components/ErrorBoundary';
 import LoadingScreen from './components/LoadingScreen';
 import { readSharedScript } from './publish';
 import './main.css';
@@ -8,6 +9,7 @@ import './styles/editor.css';
 import './styles/player.css';
 import './styles/panels.css';
 import './styles/effects.css';
+import './styles/responsive.css';
 
 // 懒加载播放器组件，减少编辑器初始包体积
 const Player = React.lazy(() => import('./Player'));
@@ -34,12 +36,18 @@ function Router() {
 
   if (route.view === 'player') {
     return (
-      <React.Suspense fallback={<LoadingScreen />}>
-        <Player script={route.script} />
-      </React.Suspense>
+      <ErrorBoundary>
+        <React.Suspense fallback={<LoadingScreen />}>
+          <Player script={route.script} />
+        </React.Suspense>
+      </ErrorBoundary>
     );
   }
-  return <Editor />;
+  return (
+    <ErrorBoundary>
+      <Editor />
+    </ErrorBoundary>
+  );
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
