@@ -39,4 +39,18 @@ function vnLiteStandalonePlugin() {
 export default defineConfig({
   plugins: [react(), vnLiteStandalonePlugin()],
   server: { port: 5173, host: true },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // React 运行时单独拆分，便于浏览器缓存
+          'react-vendor': ['react', 'react-dom'],
+          // CodeMirror 编辑器较重，独立打包
+          'codemirror': ['@uiw/react-codemirror', '@codemirror/view', '@codemirror/commands'],
+        },
+      },
+    },
+    // 提高警告阈值，避免分包后仍报警
+    chunkSizeWarningLimit: 600,
+  },
 });

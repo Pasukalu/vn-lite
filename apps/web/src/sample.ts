@@ -4,6 +4,12 @@
 // 条件选项、多结局、NVL 旁白模式、图片覆盖层、窗口控制、
 // 文本输入、粒子天气、侧边头像、物品栏、限时选项、角色变换、内置函数。
 export const SAMPLE_SCRIPT = `@title 雨夜便利店
+@meta author VN Lite
+@meta version 1.0.0
+@meta description 一个雨夜，便利店的灯光温暖了两个陌生人的相遇。
+@meta language zh-CN
+@meta year 2026
+@meta tags 恋爱,日常,雨夜
 
 // ===== 角色定义 =====
 @define character girl 少女 #ec5b8e

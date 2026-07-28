@@ -1,13 +1,15 @@
 import type {
   Script, ScriptNode, ChoiceOption, CommandKind,
   TransitionType, CharacterDef, IfNode, AchievementDef,
-  WhileNode, InputNode, ParseError
+  WhileNode, InputNode, ParseError, GameMetadata
 } from '@vn-lite/shared';
+import { TRANSITION_TYPES } from '@vn-lite/shared';
 
 /**
  * 增强脚本格式（Ren'Py 启发的文本 DSL）：
  *
  *   @title 标题                    设置作品标题
+ *   @meta <field> <value>          游戏元数据（author/version/description/language/year/tags/cover）
  *   @define character id 名称 #色   定义角色（颜色用于名字标签）
  *   @define achievement id 名称 描述 定义成就
  *   @define cg id 名称              定义 CG 图鉴条目
@@ -74,10 +76,7 @@ import type {
  *   {s}震动{/s}                    震动效果文字
  */
 
-const TRANSITION_TYPES = new Set<string>([
-  'dissolve', 'fade', 'slideleft', 'slideright', 'slideup', 'slidedown',
-  'zoom', 'wipe', 'blinds', 'pixellate', 'none'
-]);
+// TRANSITION_TYPES 从 @vn-lite/shared 导入，消除重复维护
 
 /** 解析过渡效果后缀：`:dissolve` 或 `:dissolve 0.5` */
 function parseTransition(rest: string): { transition?: TransitionType; duration?: number; cleanArgs: string } {
@@ -112,6 +111,7 @@ export function parse(source: string): Script {
   const characters: Record<string, CharacterDef> = {};
   const achievements: Record<string, AchievementDef> = {};
   const cgs: Record<string, string> = {};
+  const metadata: GameMetadata = {};
 
   // 统一作用域栈：用于 if/elif/else/endif 和 while/endwhile 嵌套（含交叉嵌套）
   type Scope =
@@ -269,6 +269,39 @@ export function parse(source: string): Script {
         continue;
       }
 
+      // @meta <field> <value> — 游戏元数据
+      if (cmd === 'meta') {
+        const metaMatch = restStr.match(/^(\w+)\s+(.+)$/);
+        if (metaMatch) {
+          const field = metaMatch[1];
+          const value = metaMatch[2].trim();
+          switch (field) {
+            case 'author':
+              metadata.author = value;
+              break;
+            case 'version':
+              metadata.version = value;
+              break;
+            case 'description':
+              metadata.description = value;
+              break;
+            case 'language':
+              metadata.language = value;
+              break;
+            case 'year':
+              metadata.year = value;
+              break;
+            case 'tags':
+              metadata.tags = value.split(/[,，]/).map(t => t.trim()).filter(Boolean);
+              break;
+            case 'cover':
+              metadata.cover = value;
+              break;
+          }
+        }
+        continue;
+      }
+
       // @input <var> "提示" ["默认值"]  或  @input persistent.<var> "提示" ["默认值"]
       if (cmd === 'input') {
         const persistInputMatch = restStr.match(/^persistent\.(\w+)\s+"([^"]*)"(?:\s+"([^"]*)")?$/);
@@ -380,5 +413,5 @@ export function parse(source: string): Script {
     if (n.type === 'label') labels[n.name] = i;
   });
 
-  return { title, nodes, labels, characters, achievements, cgs, errors };
+  return { title, nodes, labels, characters, achievements, cgs, metadata: Object.keys(metadata).length > 0 ? metadata : undefined, errors };
 }

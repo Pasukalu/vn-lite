@@ -13,6 +13,7 @@ import { SAMPLE_SCRIPT } from './sample';
 /** 工具栏快捷插入项 */
 const TOOLBAR_ITEMS: { label: string; insert: string; desc: string }[] = [
   { label: '@bg',      insert: '@bg ',                           desc: '背景' },
+  { label: '@meta',    insert: '@meta author 作者名\n@meta version 1.0\n@meta description 作品描述\n', desc: '游戏元数据' },
   { label: '@scene',   insert: '@scene ',                        desc: '场幕切换' },
   { label: '@bgm',     insert: '@bgm ',                          desc: '音乐' },
   { label: '@sfx',     insert: '@sfx ',                          desc: '音效' },

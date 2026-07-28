@@ -1295,7 +1295,7 @@ describe('Engine — 粒子效果 @particle', () => {
   it('默认无粒子效果', () => {
     const engine = makeEngine('凛: 台词。');
     const scene = engine.advance();
-    expect(scene.particle).toBeUndefined();
+    expect(scene.particle).toBe('none');
   });
 });
 

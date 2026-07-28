@@ -48,7 +48,7 @@ export function useSaveSlots() {
 
   // 保存到指定槽位
   const saveToSlot = useCallback(
-    (slot: number, data: string, title: string, dialogueText: string) => {
+    (slot: number, data: string, title: string, dialogueText: string, thumbnail?: string) => {
       if (slot < 0 || slot >= SLOT_COUNT) return;
       const entry: SaveSlot = {
         slot,
@@ -56,6 +56,7 @@ export function useSaveSlots() {
         timestamp: Date.now(),
         data,
         dialogueText,
+        thumbnail,
       };
       localStorage.setItem(`vn-save-slot-${slot}`, JSON.stringify(entry));
       setSlots(prev => {
@@ -86,8 +87,8 @@ export function useSaveSlots() {
 
   // 快速存档（槽位 0）
   const quickSave = useCallback(
-    (data: string, title: string, dialogueText: string) => {
-      saveToSlot(QUICK_SAVE_SLOT, data, title, dialogueText);
+    (data: string, title: string, dialogueText: string, thumbnail?: string) => {
+      saveToSlot(QUICK_SAVE_SLOT, data, title, dialogueText, thumbnail);
     },
     [saveToSlot],
   );
@@ -99,8 +100,8 @@ export function useSaveSlots() {
 
   // 自动存档（槽位 11）
   const autoSave = useCallback(
-    (data: string, title: string, dialogueText: string) => {
-      saveToSlot(AUTO_SAVE_SLOT, data, title, dialogueText);
+    (data: string, title: string, dialogueText: string, thumbnail?: string) => {
+      saveToSlot(AUTO_SAVE_SLOT, data, title, dialogueText, thumbnail);
     },
     [saveToSlot],
   );

@@ -1,0 +1,731 @@
+/* =====================================================================
+   panels.css — 面板通用样式
+   .overlay / .panel-header / .vn-overlay / .vn-panel / 设置·存档·历史面板 / CG图鉴 / 成就 / 额外菜单 / 输入对话框
+   ===================================================================== */
+
+/* =====================================================================
+   8. 设置面板 (SettingsPanel)
+   ===================================================================== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  z-index: 50;
+}
+
+.settings-panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem;
+  max-width: 480px;
+  width: min(480px, 92vw);
+  box-shadow: 0 12px 50px rgba(0, 0, 0, 0.6);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.4rem;
+}
+
+.panel-header h2,
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.panel-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.panel-close:hover {
+  background: rgba(168, 154, 217, 0.2);
+  color: var(--text-primary);
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 1rem;
+}
+
+.setting-row:last-child { border-bottom: none; }
+
+.setting-label {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+
+.setting-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+.setting-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--bg-secondary);
+}
+
+.setting-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--bg-secondary);
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.setting-value {
+  font-size: 0.78rem;
+  color: var(--accent-purple);
+  font-family: 'JetBrains Mono', monospace;
+  min-width: 2.6rem;
+  text-align: right;
+}
+
+.setting-select {
+  background: rgba(168, 154, 217, 0.1);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.setting-select:hover {
+  border-color: var(--accent-gold);
+}
+
+.setting-select option {
+  background: #18181f;
+  color: var(--text-primary);
+}
+
+.setting-reset {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.setting-reset:hover {
+  background: rgba(236, 91, 142, 0.2);
+  color: #fff;
+}
+
+/* =====================================================================
+   9. 存档面板 (SaveLoadPanel)
+   ===================================================================== */
+.save-load-panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem;
+  max-width: 600px;
+  max-height: 80vh;
+  width: min(600px, 92vw);
+  overflow: auto;
+  box-shadow: 0 12px 50px rgba(0, 0, 0, 0.6);
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem;
+}
+
+.slot-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.slot-card:hover {
+  background: rgba(168, 154, 217, 0.1);
+  border-color: rgba(168, 154, 217, 0.3);
+}
+
+.slot-card.empty {
+  border: 1.5px dashed rgba(255, 255, 255, 0.2);
+  background: transparent;
+  cursor: pointer;
+}
+
+.slot-card.empty:hover {
+  border-color: rgba(168, 154, 217, 0.3);
+  background: rgba(168, 154, 217, 0.05);
+}
+
+.slot-number {
+  font-size: 0.7rem;
+  color: var(--accent-purple);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.slot-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 0.35rem;
+}
+
+.slot-thumbnail {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+  border: 1px solid rgba(201, 169, 110, 0.15);
+}
+
+.slot-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.slot-preview {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 0.4rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.slot-time {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.38);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.slot-delete {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.slot-delete:hover {
+  background: rgba(255, 100, 100, 0.3);
+  color: #fff;
+}
+
+.slot-empty-text {
+  text-align: center;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.3);
+  padding: 1rem 0;
+}
+
+/* =====================================================================
+   10. 历史面板 (HistoryPanel)
+   ===================================================================== */
+.history-panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem;
+  max-width: 600px;
+  max-height: 70vh;
+  width: min(600px, 92vw);
+  overflow: auto;
+  box-shadow: 0 12px 50px rgba(0, 0, 0, 0.6);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-item {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.history-item:last-child { border-bottom: none; }
+
+.history-speaker {
+  display: inline-block;
+  color: var(--accent-warm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.35rem;
+  letter-spacing: 0.03em;
+}
+
+.history-text {
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.history-empty {
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.3);
+  padding: 2rem 0;
+}
+
+/* =====================================================================
+   14. 通用面板 (vn-overlay / vn-panel) — CG 图鉴 / 成就 / 额外内容
+   ===================================================================== */
+.vn-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  z-index: 50;
+}
+
+.vn-panel {
+  background: rgba(20, 18, 35, 0.95);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.8rem 2rem;
+  max-width: 640px;
+  max-height: 85vh;
+  width: min(640px, 92vw);
+  overflow: auto;
+  box-shadow: 0 12px 50px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+}
+
+.vn-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.3rem;
+  flex-shrink: 0;
+}
+
+.vn-panel-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.vn-panel-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.vn-panel-close:hover {
+  background: rgba(168, 154, 217, 0.2);
+  color: var(--text-primary);
+}
+
+.vn-panel-footer {
+  margin-top: 1.2rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--accent-purple);
+  font-family: 'JetBrains Mono', monospace;
+  flex-shrink: 0;
+}
+
+/* ----- CG 图鉴 ----- */
+.cg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.9rem;
+}
+
+.cg-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.cg-card:not(.cg-card-locked):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(109, 94, 252, 0.25);
+  border-color: var(--accent-purple);
+}
+
+.cg-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.cg-card-locked .cg-thumb {
+  background: linear-gradient(135deg, #14121f, #1f1b30);
+}
+
+.cg-thumb-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.72rem;
+  color: #fff;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7));
+  text-align: center;
+}
+
+.cg-lock-icon {
+  font-size: 1.1rem;
+  opacity: 0.7;
+}
+
+.cg-lock-placeholder {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.18);
+}
+
+.cg-name {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.88);
+  text-align: center;
+}
+
+.cg-card-locked .cg-name {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.cg-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.3);
+  padding: 2rem 0;
+}
+
+/* ----- 成就 ----- */
+.ach-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ach-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 0.8rem 0.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ach-item:last-child {
+  border-bottom: none;
+}
+
+.ach-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ach-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ach-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.ach-desc {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.ach-item-locked .ach-name {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.ach-item-locked .ach-desc {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.ach-empty {
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.3);
+  padding: 2rem 0;
+}
+
+/* ----- 额外内容 ----- */
+.extras-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.extras-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.15s;
+  text-align: left;
+}
+
+.extras-item:hover {
+  background: rgba(168, 154, 217, 0.1);
+  border-color: rgba(168, 154, 217, 0.3);
+  color: var(--accent);
+}
+
+.extras-item-hint {
+  font-size: 0.74rem;
+  color: var(--accent-purple);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.extras-section {
+  margin-top: 0.4rem;
+}
+
+.extras-section-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+
+.ending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ending-item {
+  padding: 0.7rem 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-pink);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.ending-empty {
+  padding: 0.9rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.7rem;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.85rem 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.stat-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* =====================================================================
+   19. 文本输入对话框 (Input Dialog)
+   ===================================================================== */
+.input-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.input-dialog {
+  background: var(--bg-secondary, #1a1925);
+  border: 1px solid var(--border, rgba(255,255,255,0.12));
+  border-radius: 12px;
+  padding: 2rem;
+  width: 420px;
+  max-width: 90vw;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+.input-dialog h3 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: var(--accent-purple, #6d5efc);
+}
+
+.input-dialog input {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 1rem;
+  background: var(--bg-tertiary, #0f0e1a);
+  border: 1px solid var(--border, rgba(255,255,255,0.12));
+  border-radius: 8px;
+  color: #fff;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-dialog input:focus {
+  border-color: var(--accent-purple, #6d5efc);
+}
+
+.input-dialog .input-hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary, rgba(255,255,255,0.6));
+  margin-top: 0.5rem;
+}
+
+.input-dialog .input-buttons {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+  justify-content: flex-end;
+}
+
+.input-dialog .input-btn {
+  padding: 0.5rem 1.2rem;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.input-dialog .input-btn.primary {
+  background: var(--accent-purple, #6d5efc);
+  color: #fff;
+}
+
+.input-dialog .input-btn.primary:hover {
+  filter: brightness(1.15);
+}
+
+.input-dialog .input-btn.secondary {
+  background: rgba(255,255,255,0.08);
+  color: var(--text-secondary, rgba(255,255,255,0.6));
+}
+
+.input-dialog .input-btn.secondary:hover {
+  background: rgba(255,255,255,0.15);
+}

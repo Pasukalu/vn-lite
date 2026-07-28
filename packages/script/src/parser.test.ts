@@ -828,3 +828,58 @@ describe('parse — 天气 @weather', () => {
     expect(result.nodes[0]).toMatchObject({ type: 'command', kind: 'weather', args: ['clear'] });
   });
 });
+
+describe('parse — 游戏元数据 @meta', () => {
+  it('无 @meta 时 metadata 为 undefined', () => {
+    const result = parse('@title 测试\n角色: 台词');
+    expect(result.metadata).toBeUndefined();
+  });
+
+  it('解析 author 和 version', () => {
+    const result = parse('@meta author 张三\n@meta version 1.2.3');
+    expect(result.metadata?.author).toBe('张三');
+    expect(result.metadata?.version).toBe('1.2.3');
+  });
+
+  it('解析 description（可含空格）', () => {
+    const result = parse('@meta description 这是一个描述文本');
+    expect(result.metadata?.description).toBe('这是一个描述文本');
+  });
+
+  it('解析 language 和 year', () => {
+    const result = parse('@meta language zh-CN\n@meta year 2026');
+    expect(result.metadata?.language).toBe('zh-CN');
+    expect(result.metadata?.year).toBe('2026');
+  });
+
+  it('解析 tags（逗号分隔）', () => {
+    const result = parse('@meta tags 恋爱,悬疑,校园');
+    expect(result.metadata?.tags).toEqual(['恋爱', '悬疑', '校园']);
+  });
+
+  it('解析 tags（中文逗号分隔）', () => {
+    const result = parse('@meta tags 恋爱，悬疑，校园');
+    expect(result.metadata?.tags).toEqual(['恋爱', '悬疑', '校园']);
+  });
+
+  it('解析 cover', () => {
+    const result = parse('@meta cover cafe_night');
+    expect(result.metadata?.cover).toBe('cafe_night');
+  });
+
+  it('多个 @meta 指令合并', () => {
+    const result = parse('@meta author 作者\n@meta version 2.0\n@meta description 描述\n@meta tags A,B');
+    expect(result.metadata).toEqual({
+      author: '作者',
+      version: '2.0',
+      description: '描述',
+      tags: ['A', 'B'],
+    });
+  });
+
+  it('@meta 不生成节点', () => {
+    const result = parse('@meta author 张三\n角色: 台词');
+    expect(result.nodes).toHaveLength(1);
+    expect(result.nodes[0].type).toBe('dialogue');
+  });
+});

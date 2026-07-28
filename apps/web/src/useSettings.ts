@@ -22,7 +22,7 @@ export function useSettings() {
   }, []);
 
   // 更新单个设置项并持久化
-  const update = useCallback((key: keyof GameSettings, value: number | boolean) => {
+  const update = useCallback((key: keyof GameSettings, value: number | boolean | string) => {
     setSettings(prev => {
       const next = { ...prev, [key]: value };
       localStorage.setItem('vn-settings', JSON.stringify(next));

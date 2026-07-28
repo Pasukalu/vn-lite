@@ -1,9 +1,15 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import Editor from './Editor';
-import Player from './Player';
 import { readSharedScript } from './publish';
 import './main.css';
+import './styles/editor.css';
+import './styles/player.css';
+import './styles/panels.css';
+import './styles/effects.css';
+
+// 懒加载播放器组件，减少编辑器初始包体积
+const Player = React.lazy(() => import('./Player'));
 
 /**
  * Hash 路由：
@@ -25,7 +31,13 @@ function Router() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  if (route.view === 'player') return <Player script={route.script} />;
+  if (route.view === 'player') {
+    return (
+      <React.Suspense fallback={<div className="loading">加载播放器…</div>}>
+        <Player script={route.script} />
+      </React.Suspense>
+    );
+  }
   return <Editor />;
 }
 

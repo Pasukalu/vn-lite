@@ -1,0 +1,350 @@
+/* =====================================================================
+   effects.css — 动画与特效
+   @keyframes / .screen-shake / .screen-flash / .particle-* / .transition-* / 闪烁·入场动画等
+   ===================================================================== */
+
+@keyframes char-enter {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* =====================================================================
+   11. 过渡效果
+   ===================================================================== */
+.transition-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  will-change: transform, opacity, clip-path;
+}
+
+/* Dissolve: 黑幕淡入淡出 */
+.transition-overlay.dissolve {
+  background: #000;
+  animation: tr-dissolve var(--dur, 0.6s) ease-in-out;
+}
+
+/* Fade: 渐黑过渡 */
+.transition-overlay.fade {
+  background: #000;
+  animation: tr-fade var(--dur, 0.6s) ease-in-out;
+}
+
+/* Slide Left: 向左推移 */
+.transition-overlay.slideleft {
+  background: #18181f;
+  animation: tr-slideleft var(--dur, 0.6s) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Slide Right: 向右推移 */
+.transition-overlay.slideright {
+  background: #18181f;
+  animation: tr-slideright var(--dur, 0.6s) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Slide Up: 向上推移 */
+.transition-overlay.slideup {
+  background: #18181f;
+  animation: tr-slideup var(--dur, 0.6s) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Slide Down: 向下推移 */
+.transition-overlay.slidedown {
+  background: #18181f;
+  animation: tr-slidedown var(--dur, 0.6s) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Zoom: 缩放过渡 */
+.transition-overlay.zoom {
+  background: #000;
+  animation: tr-zoom var(--dur, 0.6s) ease-in-out;
+  transform-origin: center center;
+}
+
+/* Wipe: 从左到右擦除 */
+.transition-overlay.wipe {
+  background: #000;
+  animation: tr-wipe var(--dur, 0.6s) ease forwards;
+}
+
+/* Blinds: 百叶窗 */
+.transition-overlay.blinds {
+  background: repeating-linear-gradient(
+    90deg,
+    #000 0px, #000 20px,
+    transparent 20px, transparent 40px
+  );
+  animation: tr-blinds var(--dur, 0.6s) ease forwards;
+}
+
+/* Pixellate: 像素化过渡 */
+.transition-overlay.pixellate {
+  background: #000;
+  animation: tr-pixellate var(--dur, 0.6s) steps(8) forwards;
+}
+
+/* ===== GPU 加速关键帧 ===== */
+
+@keyframes tr-dissolve {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes tr-fade {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes tr-slideleft {
+  0% { transform: translateX(0); opacity: 1; }
+  49% { transform: translateX(-100%); opacity: 1; }
+  50% { transform: translateX(100%); opacity: 1; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes tr-slideright {
+  0% { transform: translateX(0); opacity: 1; }
+  49% { transform: translateX(100%); opacity: 1; }
+  50% { transform: translateX(-100%); opacity: 1; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes tr-slideup {
+  0% { transform: translateY(0); opacity: 1; }
+  49% { transform: translateY(-100%); opacity: 1; }
+  50% { transform: translateY(100%); opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+@keyframes tr-slidedown {
+  0% { transform: translateY(0); opacity: 1; }
+  49% { transform: translateY(100%); opacity: 1; }
+  50% { transform: translateY(-100%); opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+@keyframes tr-zoom {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+@keyframes tr-wipe {
+  0% { clip-path: inset(0 0 0 100%); }
+  50% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+
+@keyframes tr-blinds {
+  0% { opacity: 0; background-size: 40px 100%; }
+  40% { opacity: 1; background-size: 40px 100%; }
+  60% { opacity: 1; background-size: 40px 100%; }
+  100% { opacity: 0; background-size: 100% 100%; }
+}
+
+@keyframes tr-pixellate {
+  0% { opacity: 0; filter: blur(20px) contrast(8); transform: scale(1.05); }
+  30% { opacity: 1; filter: blur(12px) contrast(4); transform: scale(1.02); }
+  60% { opacity: 1; filter: blur(4px) contrast(2); transform: scale(1); }
+  100% { opacity: 0; filter: blur(0) contrast(1); transform: scale(1); }
+}
+
+/* =====================================================================
+   12. 屏幕特效
+   ===================================================================== */
+.screen-shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.screen-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  z-index: 49;
+  pointer-events: none;
+  animation: flash 0.3s ease-out;
+}
+
+@keyframes flash {
+  0% { opacity: 0; }
+  50% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+@keyframes nvl-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes overlay-fade-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+  to { opacity: 1; }
+}
+
+@keyframes ach-slide-in {
+  from { opacity: 0; transform: translateX(120%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ach-bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+/* 富文本震动效果 */
+.rt-shake {
+  display: inline-block;
+  animation: rt-shake-anim 0.3s ease-in-out infinite;
+}
+
+@keyframes rt-shake-anim {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+/* =====================================================================
+   17. 粒子/天气效果 (Particle Effects)
+   ===================================================================== */
+.particle-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.particle-rain {
+  background: repeating-linear-gradient(
+    100deg,
+    transparent 0px,
+    transparent 14px,
+    rgba(174, 194, 224, 0.3) 14px,
+    rgba(174, 194, 224, 0.3) 16px
+  );
+  background-size: 40px 120px;
+  animation: rain-fall 0.5s linear infinite;
+}
+
+@keyframes rain-fall {
+  from { background-position: 0 0; }
+  to { background-position: -20px 120px; }
+}
+
+.particle-snow::before,
+.particle-snow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.8) 2px, transparent 3px),
+    radial-gradient(circle at 60% 70%, rgba(255,255,255,0.6) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.7) 2px, transparent 3px),
+    radial-gradient(circle at 40% 80%, rgba(255,255,255,0.5) 1px, transparent 2px),
+    radial-gradient(circle at 90% 50%, rgba(255,255,255,0.6) 2px, transparent 3px);
+  background-size: 200px 200px;
+  animation: snow-fall 8s linear infinite;
+}
+
+.particle-snow::after {
+  animation-duration: 12s;
+  animation-direction: reverse;
+  opacity: 0.5;
+  background-size: 250px 250px;
+}
+
+@keyframes snow-fall {
+  from { transform: translateY(-200px); }
+  to { transform: translateY(100vh); }
+}
+
+.particle-sakura::before,
+.particle-sakura::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse at 20% 30%, rgba(255,182,193,0.7) 3px, transparent 4px),
+    radial-gradient(ellipse at 60% 70%, rgba(255,174,185,0.6) 2px, transparent 3px),
+    radial-gradient(ellipse at 80% 20%, rgba(255,192,203,0.7) 3px, transparent 4px),
+    radial-gradient(ellipse at 40% 80%, rgba(255,182,193,0.5) 2px, transparent 3px);
+  background-size: 180px 180px;
+  animation: sakura-fall 10s linear infinite;
+}
+
+.particle-sakura::after {
+  animation-duration: 15s;
+  opacity: 0.6;
+  background-size: 220px 220px;
+}
+
+@keyframes sakura-fall {
+  0% { transform: translateY(-200px) translateX(0); }
+  50% { transform: translateY(50vh) translateX(20px); }
+  100% { transform: translateY(100vh) translateX(-20px); }
+}
+
+.particle-firefly::before,
+.particle-firefly::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 15% 25%, rgba(255,255,150,0.8) 2px, transparent 3px),
+    radial-gradient(circle at 55% 65%, rgba(200,255,100,0.6) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 75% 15%, rgba(255,255,180,0.7) 2px, transparent 3px),
+    radial-gradient(circle at 35% 75%, rgba(180,255,120,0.5) 1px, transparent 2px),
+    radial-gradient(circle at 85% 45%, rgba(255,255,100,0.6) 2px, transparent 3px);
+  background-size: 200px 200px;
+  animation: firefly-glow 4s ease-in-out infinite alternate;
+}
+
+.particle-firefly::after {
+  animation-duration: 6s;
+  animation-delay: 2s;
+  opacity: 0.5;
+  background-size: 250px 250px;
+}
+
+@keyframes firefly-glow {
+  0% { opacity: 0.3; transform: translateY(0) translateX(0); }
+  50% { opacity: 0.9; transform: translateY(-20px) translateX(10px); }
+  100% { opacity: 0.4; transform: translateY(10px) translateX(-15px); }
+}
+
+@keyframes side-image-in {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes timed-choice-countdown {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+@keyframes inv-item-pop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes dev-console-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}

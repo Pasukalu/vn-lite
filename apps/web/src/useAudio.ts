@@ -1,16 +1,38 @@
 import { useRef, useEffect, useCallback } from 'react';
+import {
+  ActiveBGM,
+  FADE_IN_MS,
+  FADE_OUT_MS,
+  GAIN_FLOOR,
+  fadeOutAndStop,
+  toGain,
+} from './audio/utils';
+import {
+  buildDrum,
+  buildPiano,
+  buildRain,
+  buildStrings,
+  playSfxBell,
+  playSfxClick,
+  playSfxDoor,
+  playSfxThud,
+} from './audio/synthesizers';
 
 /**
  * 视觉小说引擎 - 音频系统 hook
  *
- * 由于项目没有任何真实音频文件，这里用 Web Audio API 程序化合成
- * 简单的占位音色（振荡器 / 白噪音 / 鼓点合成）。
+ * 由于项目没有任何真实音频文件，底层用 Web Audio API 程序化合成
+ * 简单的占位音色（振荡器 / 白噪音 / 鼓点合成）。具体的合成逻辑
+ * 已抽取到 `./audio/synthesizers.ts`，工具函数与常量在 `./audio/utils.ts`。
  *
  * 三个独立通道：BGM（循环、淡入淡出）、SFX（一次性音效）、Voice（空实现）。
  * 音量 0-100 独立控制，互不影响。
  *
  * AudioContext 必须在用户交互后才能创建/恢复，因此本 hook 采用懒创建：
  * 首次调用 playBGM / playSFX 时才 new AudioContext()，并调用 resume()。
+ *
+ * 本文件仅保留 hook 本身的状态管理逻辑（refs / 生命周期 / 派发），
+ * 不再内嵌任何音频合成细节。
  */
 
 export interface AudioSettings {
@@ -26,18 +48,6 @@ export interface UseAudioReturn {
   stopAll: () => void;
   cleanup: () => void;
 }
-
-// ===== 常量 =====
-
-/** 0-100 音量 -> 0-1 增益 */
-const toGain = (v: number): number => Math.max(0, Math.min(100, v)) / 100;
-
-/** BGM 淡出时长（毫秒） */
-const FADE_OUT_MS = 600;
-/** BGM 淡入时长（毫秒） */
-const FADE_IN_MS = 800;
-/** 振荡器增益下限，避免 exponentialRamp 起始/终止于 0 */
-const GAIN_FLOOR = 0.0001;
 
 // ===== BGM 映射表 =====
 // 与 assets.ts 中 BGM 素材 id 对应（占位音色）：
@@ -65,340 +75,6 @@ const SFX_SPECS: Record<string, SfxType> = {
   bell: 'bell',
   thud: 'thud',
 };
-
-// ===== 活动中的 BGM 资源 =====
-
-interface ActiveBGM {
-  id: string;
-  /** 该 BGM 实例自身的增益，用于淡入淡出（与全局 bgm 音量解耦） */
-  instanceGain: GainNode;
-  /** 所有需要 stop / disconnect 的源节点 */
-  sources: AudioScheduledSourceNode[];
-  /** 鼓点等周期调度用的 interval 句柄 */
-  intervalId: ReturnType<typeof setInterval> | null;
-  /** 是否已开始淡出/停止，避免重复清理 */
-  stopped: boolean;
-}
-
-// ===== 工具函数（纯函数，模块级） =====
-
-/** 生成一段白噪音 AudioBuffer，首尾做淡化解循环点击声 */
-function createNoiseBuffer(ctx: AudioContext, seconds: number): AudioBuffer {
-  const length = Math.max(1, Math.floor(ctx.sampleRate * seconds));
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i++) {
-    data[i] = Math.random() * 2 - 1;
-  }
-  // 首尾各 50ms 线性淡到 0，消除循环点咔哒声
-  const fade = Math.floor(ctx.sampleRate * 0.05);
-  for (let i = 0; i < fade && i < length; i++) {
-    const a = i / fade;
-    data[i] *= a;
-    data[length - 1 - i] *= a;
-  }
-  return buffer;
-}
-
-/** 淡出并停止一个活动 BGM */
-function fadeOutAndStop(ctx: AudioContext, active: ActiveBGM, ms: number): void {
-  if (active.stopped) return;
-  active.stopped = true;
-
-  if (active.intervalId !== null) {
-    clearInterval(active.intervalId);
-    active.intervalId = null;
-  }
-
-  const now = ctx.currentTime;
-  const gain = active.instanceGain.gain;
-  gain.cancelScheduledValues(now);
-  gain.setValueAtTime(gain.value, now);
-  gain.linearRampToValueAtTime(GAIN_FLOOR, now + ms / 1000);
-
-  const stopAt = now + ms / 1000 + 0.05;
-  for (const s of active.sources) {
-    try {
-      s.stop(stopAt);
-    } catch {
-      /* 已停止则忽略 */
-    }
-  }
-
-  // 淡出完成后断开连接，释放节点
-  setTimeout(() => {
-    for (const s of active.sources) {
-      try {
-        s.disconnect();
-      } catch {
-        /* 忽略 */
-      }
-    }
-    try {
-      active.instanceGain.disconnect();
-    } catch {
-      /* 忽略 */
-    }
-  }, ms + 120);
-}
-
-// ===== BGM 合成器（每种 BGM 一种音色） =====
-
-/** 雨声：循环白噪音经低通滤波，叠加一个低频隆隆声 */
-function buildRain(ctx: AudioContext, out: GainNode): ActiveBGM {
-  const instanceGain = ctx.createGain();
-  instanceGain.gain.value = GAIN_FLOOR;
-  instanceGain.connect(out);
-
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 1400;
-  lp.Q.value = 0.4;
-
-  const noise = ctx.createBufferSource();
-  noise.buffer = createNoiseBuffer(ctx, 4);
-  noise.loop = true;
-  noise.connect(lp);
-  lp.connect(instanceGain);
-  noise.start();
-
-  // 低频隆隆，增加雨声厚度
-  const rumble = ctx.createOscillator();
-  rumble.type = 'sine';
-  rumble.frequency.value = 55;
-  const rumbleGain = ctx.createGain();
-  rumbleGain.gain.value = 0.05;
-  rumble.connect(rumbleGain);
-  rumbleGain.connect(instanceGain);
-  rumble.start();
-
-  return {
-    id: '',
-    instanceGain,
-    sources: [noise, rumble],
-    intervalId: null,
-    stopped: false,
-  };
-}
-
-/** 钢琴：C 大调和弦（三角波）+ 缓慢颤音 LFO */
-function buildPiano(ctx: AudioContext, out: GainNode): ActiveBGM {
-  const instanceGain = ctx.createGain();
-  instanceGain.gain.value = GAIN_FLOOR;
-  instanceGain.connect(out);
-
-  // musicGain 承载 LFO 调制，与淡入淡出的 instanceGain 解耦
-  const musicGain = ctx.createGain();
-  musicGain.gain.value = 0.9;
-  musicGain.connect(instanceGain);
-
-  // C4 E4 G4 C5
-  const freqs = [261.63, 329.63, 392.0, 523.25];
-  const sources: AudioScheduledSourceNode[] = [];
-  for (const f of freqs) {
-    const osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.value = f;
-    const g = ctx.createGain();
-    g.gain.value = 0.14;
-    osc.connect(g);
-    g.connect(musicGain);
-    osc.start();
-    sources.push(osc);
-  }
-
-  // 0.6Hz 颤音
-  const lfo = ctx.createOscillator();
-  lfo.type = 'sine';
-  lfo.frequency.value = 0.6;
-  const lfoGain = ctx.createGain();
-  lfoGain.gain.value = 0.06;
-  lfo.connect(lfoGain);
-  lfoGain.connect(musicGain.gain);
-  lfo.start();
-  sources.push(lfo);
-
-  return {
-    id: '',
-    instanceGain,
-    sources,
-    intervalId: null,
-    stopped: false,
-  };
-}
-
-/** 单次底鼓（kick）：正弦波频率快速下扫 + 包络 */
-function scheduleKick(ctx: AudioContext, out: GainNode): void {
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(130, now);
-  osc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
-
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(GAIN_FLOOR, now);
-  g.gain.exponentialRampToValueAtTime(0.9, now + 0.01);
-  g.gain.exponentialRampToValueAtTime(GAIN_FLOOR, now + 0.25);
-
-  osc.connect(g);
-  g.connect(out);
-  osc.start(now);
-  osc.stop(now + 0.3);
-}
-
-/** 紧张鼓点：周期性底鼓 */
-function buildDrum(ctx: AudioContext, out: GainNode): ActiveBGM {
-  const instanceGain = ctx.createGain();
-  instanceGain.gain.value = GAIN_FLOOR;
-  instanceGain.connect(out);
-
-  scheduleKick(ctx, instanceGain);
-  const intervalId = setInterval(() => {
-    scheduleKick(ctx, instanceGain);
-  }, 600);
-
-  return {
-    id: '',
-    instanceGain,
-    sources: [],
-    intervalId,
-    stopped: false,
-  };
-}
-
-/** 缓慢弦乐：A 小调 pad（锯齿波双失谐合奏）+ 低通 + 慢颤音 */
-function buildStrings(ctx: AudioContext, out: GainNode): ActiveBGM {
-  const instanceGain = ctx.createGain();
-  instanceGain.gain.value = GAIN_FLOOR;
-  instanceGain.connect(out);
-
-  const musicGain = ctx.createGain();
-  musicGain.gain.value = 0.9;
-  musicGain.connect(instanceGain);
-
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 800;
-  lp.Q.value = 0.7;
-  lp.connect(musicGain);
-
-  // A3 C4 E4 A4
-  const freqs = [220, 261.63, 329.63, 440];
-  const sources: AudioScheduledSourceNode[] = [];
-  const oscNodes: OscillatorNode[] = [];
-  for (const f of freqs) {
-    for (const detune of [-7, 7]) {
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.value = f;
-      osc.detune.value = detune;
-      const g = ctx.createGain();
-      g.gain.value = 0.06;
-      osc.connect(g);
-      g.connect(lp);
-      osc.start();
-      oscNodes.push(osc);
-      sources.push(osc);
-    }
-  }
-
-  // 慢颤音（4.5Hz，±4 cents）
-  const lfo = ctx.createOscillator();
-  lfo.type = 'sine';
-  lfo.frequency.value = 4.5;
-  const lfoGain = ctx.createGain();
-  lfoGain.gain.value = 4;
-  lfo.connect(lfoGain);
-  for (const osc of oscNodes) {
-    lfoGain.connect(osc.detune);
-  }
-  lfo.start();
-  sources.push(lfo);
-
-  return {
-    id: '',
-    instanceGain,
-    sources,
-    intervalId: null,
-    stopped: false,
-  };
-}
-
-// ===== SFX 合成器（一次性） =====
-
-function playSfxClick(ctx: AudioContext, out: GainNode): void {
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  osc.type = 'square';
-  osc.frequency.setValueAtTime(1000, now);
-  osc.frequency.exponentialRampToValueAtTime(600, now + 0.05);
-
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(GAIN_FLOOR, now);
-  g.gain.exponentialRampToValueAtTime(0.3, now + 0.005);
-  g.gain.exponentialRampToValueAtTime(GAIN_FLOOR, now + 0.06);
-
-  osc.connect(g);
-  g.connect(out);
-  osc.start(now);
-  osc.stop(now + 0.08);
-}
-
-function playSfxDoor(ctx: AudioContext, out: GainNode): void {
-  const now = ctx.currentTime;
-  const noise = ctx.createBufferSource();
-  noise.buffer = createNoiseBuffer(ctx, 0.4);
-
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 400;
-
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(GAIN_FLOOR, now);
-  g.gain.exponentialRampToValueAtTime(0.5, now + 0.02);
-  g.gain.exponentialRampToValueAtTime(GAIN_FLOOR, now + 0.35);
-
-  noise.connect(lp);
-  lp.connect(g);
-  g.connect(out);
-  noise.start(now);
-  noise.stop(now + 0.4);
-}
-
-function playSfxBell(ctx: AudioContext, out: GainNode): void {
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  osc.type = 'sine';
-  osc.frequency.value = 1568; // G6
-
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(GAIN_FLOOR, now);
-  g.gain.exponentialRampToValueAtTime(0.4, now + 0.01);
-  g.gain.exponentialRampToValueAtTime(GAIN_FLOOR, now + 0.6);
-
-  osc.connect(g);
-  g.connect(out);
-  osc.start(now);
-  osc.stop(now + 0.65);
-}
-
-function playSfxThud(ctx: AudioContext, out: GainNode): void {
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(180, now);
-  osc.frequency.exponentialRampToValueAtTime(50, now + 0.12);
-
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(GAIN_FLOOR, now);
-  g.gain.exponentialRampToValueAtTime(0.6, now + 0.005);
-  g.gain.exponentialRampToValueAtTime(GAIN_FLOOR, now + 0.18);
-
-  osc.connect(g);
-  g.connect(out);
-  osc.start(now);
-  osc.stop(now + 0.2);
-}
 
 // ===== Hook =====
 

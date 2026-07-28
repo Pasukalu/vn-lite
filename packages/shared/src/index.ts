@@ -33,6 +33,12 @@ export type TransitionType =
   | 'slideup' | 'slidedown' | 'zoom' | 'wipe' | 'blinds'
   | 'pixellate' | 'none';
 
+/** 过渡效果类型集合（与 TransitionType 同源，消除重复维护） */
+export const TRANSITION_TYPES: ReadonlySet<string> = new Set<string>([
+  'dissolve', 'fade', 'slideleft', 'slideright', 'slideup', 'slidedown',
+  'zoom', 'wipe', 'blinds', 'pixellate', 'none',
+]);
+
 // ===== 脚本节点 =====
 
 /** 台词节点：显示一句话，可带说话人 */
@@ -140,8 +146,28 @@ export interface Script {
   achievements: Record<string, AchievementDef>;
   /** CG 定义：id → { name } */
   cgs: Record<string, string>;
+  /** 游戏元数据（作者、版本、描述等） */
+  metadata?: GameMetadata;
   /** 解析错误/警告列表 */
   errors?: ParseError[];
+}
+
+/** 游戏元数据（@meta 指令定义） */
+export interface GameMetadata {
+  /** 作者 */
+  author?: string;
+  /** 版本号 */
+  version?: string;
+  /** 作品描述 */
+  description?: string;
+  /** 默认语言（如 zh-CN, en） */
+  language?: string;
+  /** 年份 */
+  year?: string;
+  /** 标签/类型 */
+  tags?: string[];
+  /** 封面图 ID（对应 assets 中的背景 ID） */
+  cover?: string;
 }
 
 /** 角色定义 */
@@ -262,6 +288,10 @@ export interface SceneState {
 }
 
 // ===== 设置 =====
+
+/** 支持的语言 */
+export type Language = 'zh-CN' | 'en';
+
 export interface GameSettings {
   textSpeed: number;      // 打字速度 ms/字符（0 = 瞬间显示）
   autoSpeed: number;      // 自动播放间隔 ms
@@ -271,6 +301,8 @@ export interface GameSettings {
   fullscreen: boolean;
   /** 是否跳过已读文本 */
   skipReadText: boolean;
+  /** UI 语言 */
+  language: Language;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -281,6 +313,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   voiceVolume: 90,
   fullscreen: false,
   skipReadText: false,
+  language: 'zh-CN',
 };
 
 // ===== 持久化数据（跨周目） =====
