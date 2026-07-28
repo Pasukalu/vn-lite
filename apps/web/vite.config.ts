@@ -37,6 +37,8 @@ function vnLiteStandalonePlugin() {
 }
 
 export default defineConfig({
+  // GitHub Pages 部署在子路径 /vn-lite/ 下，本地开发时为 '/'
+  base: process.env.GITHUB_PAGES ? '/vn-lite/' : '/',
   plugins: [react(), vnLiteStandalonePlugin()],
   server: { port: 5173, host: true },
   build: {

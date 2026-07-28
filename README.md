@@ -4,6 +4,12 @@
 
 打开浏览器就写，像写小说一样创作互动叙事——支持变量、条件分支、循环、持久化存档、CG 图鉴、成就系统、粒子特效、国际化等完整功能。
 
+## 截图
+
+| 编辑器 | 播放器主菜单 | 游戏内对话 |
+|--------|-------------|-----------|
+| ![编辑器](docs/screenshots/editor.png) | ![主菜单](docs/screenshots/main-menu.png) | ![游戏内](docs/screenshots/gameplay.png) |
+
 [![CI](https://github.com/user/vn-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/user/vn-lite)
 ![Tests](https://img.shields.io/badge/tests-323%20passed-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)

@@ -7,6 +7,7 @@
     "dev": "pnpm --filter @vn-lite/web dev",
     "build": "pnpm -r --filter=./packages/* build",
     "build:web": "pnpm --filter @vn-lite/web build",
+    "build:pages": "GITHUB_PAGES=true pnpm --filter @vn-lite/web build",
     "preview": "pnpm --filter @vn-lite/web preview",
     "test": "vitest run",
     "test:watch": "vitest",
