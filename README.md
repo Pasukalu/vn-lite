@@ -2,7 +2,11 @@
 
 轻量级 Web 端视觉小说引擎 + 编辑器，Ren'Py 启发的文本 DSL，零外部资源依赖。
 
-打开浏览器就写，像写小说一样创作互动叙事——支持变量、条件分支、循环、持久化存档、CG 图鉴、成就系统、粒子特效等完整功能。
+打开浏览器就写，像写小说一样创作互动叙事——支持变量、条件分支、循环、持久化存档、CG 图鉴、成就系统、粒子特效、国际化等完整功能。
+
+[![CI](https://github.com/user/vn-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/user/vn-lite)
+![Tests](https://img.shields.io/badge/tests-292%20passed-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
 ## 功能概览
 
@@ -34,16 +38,24 @@
 - **Web Audio API** — 纯代码生成音色，零外部音频文件
 
 ### UI 系统（Ren'Py 风格）
-- **主菜单** — 极简设计，开始/继续/额外内容/设置
+- **主菜单** — 极简设计，开始/继续/额外内容/设置，展示 @meta 元数据
 - **对话框** — 半透明磨砂背景，金色说话人标签
 - **快捷菜单** — 自动播放、跳过、存档、读档、设置、历史
-- **设置面板** — BGM/SFX/Voice 音量、文字速度、自动播放速度、全屏
-- **存档/读档** — 多槽位存档（localStorage 持久化）、自动存档、快速存档
+- **设置面板** — BGM/SFX/Voice 音量、文字速度、自动播放速度、全屏、界面语言切换
+- **存档/读档** — 多槽位存档（localStorage 持久化）、自动存档、快速存档、Canvas 缩略图
 - **历史回顾** — 已读对话回看
 - **CG 图鉴** — 解锁的 CG 缩略图画廊
 - **成就系统** — 成就解锁通知 + 成就列表
 - **额外内容** — 结局回顾、游玩统计（次数/时长/步数）
 - **开发者控制台** — Shift+D 切换，查看变量/持久化/物品栏
+- **国际化（i18n）** — 内置中英文切换，所有 UI 文本可翻译
+
+### 商业化特性
+- **游戏元数据** — `@meta` 指令定义作者、版本、描述、标签、封面
+- **存档缩略图** — Canvas API 生成场景快照，存档面板可视化预览
+- **增强转场效果** — GPU 加速 CSS 动画（dissolve/fade/slide/zoom/wipe/blinds/pixellate）
+- **包体积优化** — React.lazy 懒加载 + manualChunks 代码分割，播放器页面 ~285KB
+- **一键导出** — Vite 插件打包完整引擎为 IIFE，导出独立 HTML 离线可玩
 
 ### 编辑器
 - **CodeMirror 代码编辑器** — 自定义 DSL 语法高亮
@@ -63,16 +75,34 @@ vn-lite/
 │     │   ├─ Editor.tsx         # 编辑器（CodeMirror + 预览 + 素材库）
 │     │   ├─ Player.tsx         # 全屏播放器（主菜单 + 游戏 + 所有 UI 面板）
 │     │   ├─ Preview.tsx        # 编辑器内嵌预览组件
-│     │   ├─ MainMenu.tsx       # 主菜单
-│     │   ├─ SettingsPanel.tsx  # 设置面板
-│     │   ├─ SaveLoadPanel.tsx  # 存档/读档面板
+│     │   ├─ MainMenu.tsx       # 主菜单（@meta 元数据展示）
+│     │   ├─ SettingsPanel.tsx  # 设置面板（含语言切换）
+│     │   ├─ SaveLoadPanel.tsx  # 存档/读档面板（含缩略图）
 │     │   ├─ HistoryPanel.tsx   # 历史回顾
 │     │   ├─ QuickMenu.tsx      # 快捷菜单
 │     │   ├─ CGGallery.tsx      # CG 图鉴
 │     │   ├─ AchievementsPanel.tsx # 成就面板
 │     │   ├─ ExtrasMenu.tsx     # 额外内容菜单
 │     │   ├─ RichText.tsx       # 富文本渲染
+│     │   ├─ i18n.ts            # 国际化翻译系统
+│     │   ├─ thumbnail.ts       # Canvas 存档缩略图生成
 │     │   ├─ assets.ts          # 内置素材库（SVG/渐变生成）
+│     │   ├─ hooks/             # 自定义 Hooks（P1 重构）
+│     │   │   ├─ useGameEngine.ts    # 游戏引擎状态管理
+│     │   │   ├─ useGameEffects.ts   # 游戏效果与副作用
+│     │   │   ├─ useAudioSync.ts     # 音频同步
+│     │   │   └─ useKeyboardShortcuts.ts # 键盘快捷键
+│     │   ├─ components/        # 独立组件（P1 重构）
+│     │   │   ├─ DevConsole.tsx      # 开发者控制台
+│     │   │   └─ InputDialog.tsx     # 文本输入对话框
+│     │   ├─ audio/             # 音频模块（P1 重构）
+│     │   │   ├─ synthesizers.ts     # Web Audio 音色合成
+│     │   │   └─ utils.ts            # 音频工具函数
+│     │   ├─ styles/            # CSS 模块化（P1 重构）
+│     │   │   ├─ editor.css          # 编辑器样式
+│     │   │   ├─ player.css          # 播放器样式
+│     │   │   ├─ panels.css          # 面板通用样式
+│     │   │   └─ effects.css         # 转场/特效样式
 │     │   ├─ useAudio.ts        # 音频系统 Hook
 │     │   ├─ useSettings.ts     # 设置持久化 Hook
 │     │   ├─ useSaveSlots.ts    # 存档槽位 Hook
@@ -85,6 +115,12 @@ vn-lite/
 │  ├─ shared/               # 类型定义（前后端共享）
 │  ├─ script/               # 脚本解析器（文本 DSL → 节点图）
 │  └─ runtime/              # 运行时引擎（状态机 + 分支 + 存档）
+│     └─ src/
+│        ├─ engine.ts           # 引擎核心（P1 拆分自 index.ts）
+│        └─ expr/               # 表达式引擎（P1 拆分）
+│           ├─ tokenizer.ts         # 词法分析器
+│           ├─ evaluator.ts         # 表达式求值
+│           └─ interpolate.ts       # 文本插值
 └─ pnpm-workspace.yaml
 ```
 
@@ -96,6 +132,12 @@ vn-lite/
 
 ```
 @title 标题                         设置作品标题
+@meta author <name>                 设置作者
+@meta version <ver>                 设置版本
+@meta description <text>            设置描述
+@meta tags <tag1,tag2,...>          设置标签
+@meta year <year>                   设置年份
+@meta cover <url>                   设置封面
 @define character id 名称 #色值      定义角色
 @define achievement id 名称 描述     定义成就
 @define cg id 名称                   定义 CG 图鉴条目
@@ -190,8 +232,8 @@ abs(n) / floor(n) / ceil(n)         数学函数
 
 ```bash
 pnpm install              # 安装依赖
-pnpm dev                  # 启动开发服务器 http://localhost:5174
-pnpm test                 # 运行单元测试（270 个用例）
+pnpm dev                  # 启动开发服务器
+pnpm test                 # 运行单元测试（292 个用例）
 pnpm test:watch           # 监听模式
 pnpm build:web            # 构建生产版本
 ```
@@ -209,10 +251,10 @@ pnpm build:web            # 构建生产版本
 
 ## 测试
 
-核心逻辑（脚本解析器 + 运行时引擎）由 Vitest 单元测试覆盖，共 270 个用例：
+核心逻辑（脚本解析器 + 运行时引擎）由 Vitest 单元测试覆盖，共 292 个用例：
 
-- `packages/script/src/parser.test.ts` — 103 个：指令解析、台词识别、选项合并、标签映射、条件分支、while 循环、文本输入、持久化变量、成就/CG 定义、完整脚本
-- `packages/runtime/src/engine.test.ts` — 167 个：状态推进、指令执行、跳转分支、结局判定、不可变性、存档读档、重玩、while 循环执行、输入处理、粒子效果、物品栏、限时选项、角色变换、内置函数、边界情况
+- `packages/script/src/parser.test.ts` — 112 个：指令解析、台词识别、选项合并、标签映射、条件分支、while 循环、文本输入、持久化变量、成就/CG 定义、@meta 元数据、完整脚本
+- `packages/runtime/src/engine.test.ts` — 180 个：状态推进、指令执行、跳转分支、结局判定、不可变性、存档读档、重玩、while 循环执行、输入处理、粒子效果、物品栏、限时选项、角色变换、内置函数、边界情况
 
 CI 通过 GitHub Actions 自动运行测试 + 构建（`.github/workflows/ci.yml`）。
 

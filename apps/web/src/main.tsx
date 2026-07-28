@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import Editor from './Editor';
+import LoadingScreen from './components/LoadingScreen';
 import { readSharedScript } from './publish';
 import './main.css';
 import './styles/editor.css';
@@ -33,7 +34,7 @@ function Router() {
 
   if (route.view === 'player') {
     return (
-      <React.Suspense fallback={<div className="loading">加载播放器…</div>}>
+      <React.Suspense fallback={<LoadingScreen />}>
         <Player script={route.script} />
       </React.Suspense>
     );
