@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, memo } from 'react';
 import { parse } from '@vn-lite/script';
 import { Engine } from '@vn-lite/runtime';
 import type { SceneState } from '@vn-lite/shared';
@@ -9,7 +9,7 @@ import { useTypewriter } from './useTypewriter';
  * 编辑器内嵌预览：复用 @vn-lite/runtime 引擎。
  * 脚本变化时自动重解析、重置引擎，实现"所见即所得"。
  */
-export default function Preview({ script }: { script: string }) {
+function PreviewImpl({ script }: { script: string }) {
   const engineRef = useRef<Engine | null>(null);
   const [scene, setScene] = useState<SceneState | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -125,3 +125,5 @@ export default function Preview({ script }: { script: string }) {
     </div>
   );
 }
+
+export default memo(PreviewImpl);

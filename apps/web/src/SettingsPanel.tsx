@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { GameSettings, Language } from '@vn-lite/shared';
 import type { TranslateFn } from './i18n';
 
@@ -9,7 +10,7 @@ interface SettingsPanelProps {
   t: TranslateFn;
 }
 
-export default function SettingsPanel({ settings, onUpdate, onReset, onClose, t }: SettingsPanelProps) {
+function SettingsPanelImpl({ settings, onUpdate, onReset, onClose, t }: SettingsPanelProps) {
   const isEn = settings.language === 'en';
   return (
     <div className="overlay" onClick={onClose}>
@@ -114,3 +115,5 @@ export default function SettingsPanel({ settings, onUpdate, onReset, onClose, t 
     </div>
   );
 }
+
+export default memo(SettingsPanelImpl);

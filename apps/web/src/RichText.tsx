@@ -22,8 +22,15 @@ interface RichSegment {
   shake?: boolean;
 }
 
-/** 解析富文本标签，返回分段数组 */
+/** 解析结果缓存（避免重复解析相同文本） */
+const parseCache = new Map<string, RichSegment[]>();
+const CACHE_MAX = 200;
+
+/** 解析富文本标签，返回分段数组（带缓存） */
 function parseRichText(text: string): RichSegment[] {
+  const cached = parseCache.get(text);
+  if (cached) return cached;
+
   const segments: RichSegment[] = [];
   const stack: RichSegment[] = [];
   let current: RichSegment = { text: '' };
@@ -69,6 +76,14 @@ function parseRichText(text: string): RichSegment[] {
   // 剩余文本
   buffer += text.slice(lastIndex);
   flushBuffer();
+
+  // 缓存管理
+  if (parseCache.size >= CACHE_MAX) {
+    // 清除最早的缓存项
+    const firstKey = parseCache.keys().next().value;
+    if (firstKey !== undefined) parseCache.delete(firstKey);
+  }
+  parseCache.set(text, segments);
 
   return segments;
 }

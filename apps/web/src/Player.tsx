@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
-import type { SceneState } from '@vn-lite/shared';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { SAMPLE_SCRIPT } from './sample';
-import { getBackgroundCSS, getCharacterSVG, getCharacterColor, getImageOverlaySVG } from './assets';
+import { getBackgroundCSS, getCharacterSVG } from './assets';
 import { captureThumbnail } from './thumbnail';
 import { useI18n } from './i18n';
 import { useTypewriter } from './useTypewriter';
@@ -24,6 +23,17 @@ import { useAudioSync } from './hooks/useAudioSync';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import DevConsole from './components/DevConsole';
 import InputDialog from './components/InputDialog';
+import {
+  CharacterLayer,
+  ImageOverlays,
+  InventoryBar,
+  TopBar,
+  ChoicesList,
+  NVLBox,
+  TimedChoiceIndicator,
+  PopupNotification,
+  EndingScreen,
+} from './components/StageParts';
 
 type View = 'menu' | 'playing' | 'extras';
 type Overlay = 'none' | 'settings' | 'save' | 'load' | 'history' | 'cg' | 'achievements';
@@ -101,27 +111,45 @@ export default function Player({ script }: { script?: string }) {
   }, [cleanupAudio, stopAll]);
 
   // ===== 存档/读档处理 =====
-  const handleSave = (slot: number) => {
+  const handleSave = useCallback((slot: number) => {
     const engine = game.engineRef.current;
     if (!engine || !scene) return;
     const thumb = captureThumbnail(scene);
     saveToSlot(slot, engine.save(), scene.title, scene.dialogue?.text || '', thumb);
     setOverlay('none');
-  };
+  }, [scene, saveToSlot, game.engineRef]);
 
-  const handleLoad = (slot: number) => {
+  const handleLoad = useCallback((slot: number) => {
     const data = loadFromSlot(slot);
     if (!data) return;
     game.handleLoad(data.data);
     setView('playing');
     setOverlay('none');
-  };
+  }, [loadFromSlot, game]);
 
-  const handleMenuReturn = () => {
+  const handleMenuReturn = useCallback(() => {
     game.handleMenuReturn(stopAll, updateVars);
     setView('menu');
     setOverlay('none');
-  };
+  }, [game, stopAll, updateVars]);
+
+  // ===== useMemo 优化：避免打字机 tick 时重复计算 =====
+  const bgStyle = useMemo(() => scene ? getBackgroundCSS(scene.background) : '', [scene?.background]);
+  const elapsed = useMemo(() => Math.floor((Date.now() - stats.startTime) / 1000), [stats.startTime, scene]);
+  const mins = Math.floor(elapsed / 60);
+  const secs = elapsed % 60;
+  const stageClassName = useMemo(() => `stage ${effects.effect === 'shake' ? 'screen-shake' : ''}`, [effects.effect]);
+  const isNvl = useMemo(() => !!(scene?.nvlMode && scene?.nvlBlocks && scene.nvlBlocks.length > 0), [scene?.nvlMode, scene?.nvlBlocks]);
+  const windowVisible = scene?.windowVisible !== false;
+
+  // 稳定引用：避免传递新对象/数组给 memo 化子组件
+  const EMPTY_INVENTORY = useMemo(() => ({}), []);
+  const EMPTY_IMAGES = useMemo(() => [] as import('@vn-lite/shared').ScreenImage[], []);
+
+  // ===== useCallback 优化：传递给 memo 子组件的回调 =====
+  const onChoose = game.onChoose;
+  const onRestart = game.onRestart;
+  const onAdvance = game.onAdvance;
 
   // ===== 渲染：主菜单 =====
   if (view === 'menu') {
@@ -173,14 +201,6 @@ export default function Player({ script }: { script?: string }) {
   // ===== 渲染：播放中 =====
   if (!scene) return <div className="loading">{t('player.loading')}</div>;
 
-  const bgStyle = getBackgroundCSS(scene.background);
-  const elapsed = Math.floor((Date.now() - stats.startTime) / 1000);
-  const mins = Math.floor(elapsed / 60);
-  const secs = elapsed % 60;
-  const stageClassName = `stage ${effects.effect === 'shake' ? 'screen-shake' : ''}`;
-  const isNvl = scene.nvlMode && scene.nvlBlocks && scene.nvlBlocks.length > 0;
-  const windowVisible = scene.windowVisible !== false;
-
   return (
     <>
       <div
@@ -189,87 +209,44 @@ export default function Player({ script }: { script?: string }) {
         onClick={() => {
           if (scene.ended || scene.choices?.length) return;
           if (isTyping) { skipTypewriter(); return; }
-          game.onAdvance();
+          onAdvance();
         }}
       >
-        {/* 顶部栏 */}
-        <div className="topbar">
-          <div className="topbar-left">
-            <a className="back-edit" href="#/" onClick={(e) => e.preventDefault()}>← 菜单</a>
-            <span className="title">{scene.title}</span>
-          </div>
-          <div className="actions">
-            <span className="stat-info">{mins}:{secs.toString().padStart(2, '0')} · {stats.steps}步</span>
-            {endingsReached.length > 0 && <span className="stat-info">结局 {endingsReached.length}</span>}
-          </div>
-        </div>
+        {/* 顶部栏 — memo 化，仅在 title/stats/endings 变化时重渲染 */}
+        <TopBar
+          title={scene.title}
+          mins={mins}
+          secs={secs}
+          steps={stats.steps}
+          endingsCount={endingsReached.length}
+        />
 
         {/* 粒子/天气效果 */}
         {scene.particle && scene.particle !== 'none' && (
           <div className={`particle-layer particle-${scene.particle}`} />
         )}
 
-        {/* 立绘 */}
-        <div className="characters">
-          {scene.characters.map((c) => {
-            const transform = c.transform;
-            const transformStyle: React.CSSProperties = {};
-            if (transform) {
-              const parts: string[] = [];
-              if (transform.x || transform.y) parts.push(`translate(${transform.x || 0}px, ${transform.y || 0}px)`);
-              if (transform.scale) parts.push(`scale(${transform.scale})`);
-              if (transform.rotate) parts.push(`rotate(${transform.rotate}deg)`);
-              if (parts.length) transformStyle.transform = parts.join(' ');
-              if (transform.alpha !== undefined) transformStyle.opacity = transform.alpha;
-            }
-            return (
-              <div
-                key={c.id}
-                className={`char pos-${c.position} ${c.entering ? 'entering' : ''} char-with-transform`}
-                style={{ borderColor: getCharacterColor(c.id), ...transformStyle }}
-                dangerouslySetInnerHTML={{ __html: getCharacterSVG(c.id, c.expression) }}
-              />
-            );
-          })}
-        </div>
+        {/* 立绘 — memo 化，仅在 characters 数组变化时重渲染 */}
+        <CharacterLayer characters={scene.characters} />
 
-        {/* 图片覆盖层 */}
-        {scene.images && scene.images.length > 0 && (
-          <div className="image-overlays">
-            {scene.images.map((img) => {
-              const svg = getImageOverlaySVG(img.id);
-              if (!svg) return null;
-              return <div key={img.id} className={`img-overlay pos-${img.position}`} dangerouslySetInnerHTML={{ __html: svg }} />;
-            })}
-          </div>
-        )}
+        {/* 图片覆盖层 — memo 化 */}
+        <ImageOverlays images={scene.images ?? EMPTY_IMAGES} />
 
         {/* 侧边头像 */}
         {scene.sideImage && (
           <div className="side-image" dangerouslySetInnerHTML={{ __html: getCharacterSVG(scene.sideImage, 'default') }} />
         )}
 
-        {/* 物品栏 */}
-        {scene.inventory && Object.keys(scene.inventory).length > 0 && (
-          <div className="inventory-bar">
-            {Object.entries(scene.inventory).map(([item, count]) => (
-              <div key={item} className="inv-item">
-                <span>{item}</span>
-                {count > 1 && <span className="inv-count">×{count}</span>}
-              </div>
-            ))}
-          </div>
-        )}
+        {/* 物品栏 — memo 化 */}
+        <InventoryBar inventory={scene.inventory ?? EMPTY_INVENTORY} />
 
         {/* 物品通知 */}
         {effects.inventoryPopup && (
-          <div className="achievement-popup">
-            <span className="ach-popup-icon">{effects.inventoryPopup.action === 'add' ? '🎒' : '📤'}</span>
-            <div className="ach-popup-text">
-              <div className="ach-popup-label">{effects.inventoryPopup.action === 'add' ? '获得物品' : '失去物品'}</div>
-              <div className="ach-popup-name">{effects.inventoryPopup.id}</div>
-            </div>
-          </div>
+          <PopupNotification
+            icon={effects.inventoryPopup.action === 'add' ? '🎒' : '📤'}
+            label={effects.inventoryPopup.action === 'add' ? '获得物品' : '失去物品'}
+            name={effects.inventoryPopup.id}
+          />
         )}
 
         {/* 过渡效果 */}
@@ -282,57 +259,44 @@ export default function Player({ script }: { script?: string }) {
 
         {/* 成就弹窗 */}
         {effects.achievementPopup && (
-          <div className="achievement-popup">
-            <span className="ach-popup-icon">🏆</span>
-            <div className="ach-popup-text">
-              <div className="ach-popup-label">成就解锁</div>
-              <div className="ach-popup-name">{game.getAchievementName(effects.achievementPopup)}</div>
-            </div>
-          </div>
+          <PopupNotification
+            icon="🏆"
+            label="成就解锁"
+            name={game.getAchievementName(effects.achievementPopup)}
+          />
         )}
 
         {/* 结局 / 选项 / 对话 */}
         {scene.ended ? (
-          <div className="ending">
-            <div className="ending-label">{t('ending.label')}</div>
-            {scene.endingText && <div className="ending-text">{scene.endingText}</div>}
-            {endingsReached.length > 1 && <div className="ending-stats">{t('ending.unlocked')} {endingsReached.length} {t('player.endings')}</div>}
-            <div className="ending-playtime">{t('ending.playtime')} {mins}:{secs.toString().padStart(2, '0')} · {stats.steps} {t('player.step')}</div>
-            <div className="ending-buttons">
-              <button className="ending-btn" onClick={(e) => { e.stopPropagation(); game.onRestart(); }}>{t('ending.restart')}</button>
-              <button className="ending-btn secondary" onClick={(e) => { e.stopPropagation(); handleMenuReturn(); }}>{t('ending.menu')}</button>
-            </div>
-          </div>
+          <EndingScreen
+            endingText={scene.endingText}
+            endingsCount={endingsReached.length}
+            mins={mins}
+            secs={secs}
+            steps={stats.steps}
+            t={t}
+            onRestart={onRestart}
+            onMenu={handleMenuReturn}
+          />
         ) : (
           <>
             {scene.choices && scene.choices.length > 0 ? (
               <>
                 {scene.timedChoice && scene.timedChoice > 0 && (
-                  <>
-                    <div className="timed-choice-label">⏱ {scene.timedChoice}秒</div>
-                    <div className="timed-choice-bar" key={effects.timedChoiceKey}>
-                      <div className="timed-choice-fill" style={{ animationDuration: `${scene.timedChoice}s` }} />
-                    </div>
-                  </>
+                  <TimedChoiceIndicator seconds={scene.timedChoice} timedChoiceKey={effects.timedChoiceKey} />
                 )}
-                <div className="choices">
-                  {scene.choices.map((opt, i) => (
-                    <button key={i} className="choice" onClick={(e) => { e.stopPropagation(); game.onChoose(i); }}>{opt.text}</button>
-                  ))}
-                </div>
+                <ChoicesList choices={scene.choices} onChoose={onChoose} />
               </>
             ) : (
               windowVisible && (
                 isNvl ? (
-                  <div className="nvl-box" onClick={(e) => e.stopPropagation()}>
-                    {scene.nvlBlocks!.map((block, i) => (
-                      <div key={i} className="nvl-line">
-                        {block.speaker && <span className="nvl-speaker">{block.speaker}: </span>}
-                        <span className="nvl-text">{renderRichText(block.text)}</span>
-                      </div>
-                    ))}
-                    <div className="prompt">{isTyping ? t('player.clickSkip') : game.autoMode ? t('player.autoMode') : game.skipMode ? t('player.skipMode') : t('player.clickContinue')}</div>
-                  </div>
+                  <NVLBox
+                    nvlBlocks={scene.nvlBlocks!}
+                    isTyping={isTyping}
+                    autoMode={game.autoMode}
+                    skipMode={game.skipMode}
+                    t={t}
+                  />
                 ) : (
                   scene.dialogue && (
                     <div className="dialogue-box" onClick={(e) => e.stopPropagation()}>

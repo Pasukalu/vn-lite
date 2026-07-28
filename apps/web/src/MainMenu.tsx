@@ -2,6 +2,7 @@
  * 主菜单 / 标题画面
  * Ren'Py 风格的开始界面：开始游戏、读取存档、额外内容、设置
  */
+import { memo } from 'react';
 import type { GameMetadata } from '@vn-lite/shared';
 import type { TranslateFn } from './i18n';
 
@@ -17,7 +18,7 @@ interface MainMenuProps {
   onSettings: () => void;
 }
 
-export default function MainMenu({ title, metadata, hasSave, hasExtras, t, onStart, onLoad, onExtras, onSettings }: MainMenuProps) {
+function MainMenuImpl({ title, metadata, hasSave, hasExtras, t, onStart, onLoad, onExtras, onSettings }: MainMenuProps) {
   return (
     <div className="main-menu">
       <div className="main-menu-content">
@@ -59,3 +60,5 @@ export default function MainMenu({ title, metadata, hasSave, hasExtras, t, onSta
     </div>
   );
 }
+
+export default memo(MainMenuImpl);

@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 interface QuickMenuProps {
   autoMode: boolean;
   skipMode: boolean;
@@ -12,7 +14,7 @@ interface QuickMenuProps {
   onMenu: () => void;
 }
 
-export default function QuickMenu({
+function QuickMenuImpl({
   autoMode, skipMode, canBack,
   onSave, onLoad, onBack, onToggleAuto, onToggleSkip, onHistory, onSettings, onMenu,
 }: QuickMenuProps) {
@@ -37,3 +39,5 @@ export default function QuickMenu({
     </div>
   );
 }
+
+export default memo(QuickMenuImpl);

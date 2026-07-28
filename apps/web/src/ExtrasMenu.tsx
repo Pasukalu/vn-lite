@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { AchievementDef } from '@vn-lite/shared';
 
 interface ExtrasMenuProps {
@@ -28,7 +29,7 @@ function formatPlayTime(seconds: number): string {
  *
  * 提供 CG 图鉴、成就入口，以及结局回顾与游戏统计展示。
  */
-export default function ExtrasMenu({
+function ExtrasMenuImpl({
   cgDefs,
   unlockedCGs,
   achievements,
@@ -105,3 +106,5 @@ export default function ExtrasMenu({
     </div>
   );
 }
+
+export default memo(ExtrasMenuImpl);

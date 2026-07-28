@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { SceneState } from '@vn-lite/shared';
 
 interface InputDialogProps {
@@ -7,7 +8,7 @@ interface InputDialogProps {
   onSubmit: () => void;
 }
 
-export default function InputDialog({ inputRequest, inputValue, onChange, onSubmit }: InputDialogProps) {
+function InputDialogImpl({ inputRequest, inputValue, onChange, onSubmit }: InputDialogProps) {
   return (
     <div className="input-overlay">
       <div className="input-dialog">
@@ -41,3 +42,5 @@ export default function InputDialog({ inputRequest, inputValue, onChange, onSubm
     </div>
   );
 }
+
+export default memo(InputDialogImpl);

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { getCGCSS } from './assets';
 
 interface CGGalleryProps {
@@ -12,7 +13,7 @@ interface CGGalleryProps {
  * 以网格形式展示所有 CG。已解锁的 CG 显示名称与 CSS 渐变缩略图预览，
  * 未解锁的 CG 显示锁定占位符。底部展示解锁进度。
  */
-export default function CGGallery({ cgDefs, unlockedCGs, onClose }: CGGalleryProps) {
+function CGGalleryImpl({ cgDefs, unlockedCGs, onClose }: CGGalleryProps) {
   const cgIds = Object.keys(cgDefs);
   const unlockedSet = new Set(unlockedCGs);
   const unlockedCount = cgIds.filter((id) => unlockedSet.has(id)).length;
@@ -66,3 +67,5 @@ export default function CGGallery({ cgDefs, unlockedCGs, onClose }: CGGalleryPro
     </div>
   );
 }
+
+export default memo(CGGalleryImpl);

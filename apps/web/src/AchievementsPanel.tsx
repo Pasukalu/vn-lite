@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { AchievementDef } from '@vn-lite/shared';
 
 interface AchievementsPanelProps {
@@ -12,7 +13,7 @@ interface AchievementsPanelProps {
  * 列出所有成就。已解锁的成就显示 🏆、名称与描述；
  * 未解锁的成就显示 🔒，名称根据 hidden 字段决定显示“???”或灰显原名。
  */
-export default function AchievementsPanel({
+function AchievementsPanelImpl({
   achievements,
   unlockedAchievements,
   onClose,
@@ -69,3 +70,5 @@ export default function AchievementsPanel({
     </div>
   );
 }
+
+export default memo(AchievementsPanelImpl);

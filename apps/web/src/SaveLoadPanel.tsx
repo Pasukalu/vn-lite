@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { SaveSlot } from './useSaveSlots';
 import type { TranslateFn } from './i18n';
 
@@ -16,7 +17,7 @@ function formatTime(ts: number): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export default function SaveLoadPanel({ mode, slots, onSelect, onDelete, onClose, t }: SaveLoadPanelProps) {
+function SaveLoadPanelImpl({ mode, slots, onSelect, onDelete, onClose, t }: SaveLoadPanelProps) {
   const isEn = t('save.title') === 'Save';
   const slotLabels = [t('save.quick'), '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', t('save.auto')];
 
@@ -66,3 +67,5 @@ export default function SaveLoadPanel({ mode, slots, onSelect, onDelete, onClose
     </div>
   );
 }
+
+export default memo(SaveLoadPanelImpl);
