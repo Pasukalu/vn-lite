@@ -11,6 +11,14 @@
  */
 
 import { encodeScript } from './publish';
+import {
+  escapeHTML,
+  renderRichText,
+  safeColor,
+  safeEnum,
+  safeFilename,
+  safeNumber,
+} from './export-security';
 // Vite 插件在构建时将完整引擎打包为 IIFE 字符串
 import standaloneEngine from 'virtual:vn-lite-standalone';
 
@@ -21,13 +29,15 @@ import standaloneEngine from 'virtual:vn-lite-standalone';
 export function exportStandaloneHTML(script: string): string {
   const encoded = encodeScript(script);
   const title = extractTitle(script);
+  const safeTitle = escapeHTML(title);
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${title} · VN Lite</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>${safeTitle} · VN Lite</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;width:100%;font-family:-apple-system,'PingFang SC','Noto Sans CJK SC','WenQuanYi Micro Hei',sans-serif;background:#18181f;color:#e8e6f0;overflow:hidden}
@@ -156,24 +166,22 @@ var BG_STYLES={
 var DEFAULT_BG='linear-gradient(180deg,#18181f 0%,#2a2540 100%)';
 function getBg(id){return id&&BG_STYLES[id]?BG_STYLES[id]:DEFAULT_BG}
 
+// ===== 不可信剧本文本的输出编码与白名单 =====
+${escapeHTML.toString()}
+${safeEnum.toString()}
+${safeNumber.toString()}
+${safeColor.toString()}
+
 // ===== 角色立绘 SVG =====
 function getCharSVG(id,expr){
   var colors={'girl':'#ec5b8e','boy':'#3b82f6','凛':'#a89ad9','少女':'#ec5b8e','少年':'#3b82f6'};
   var c=colors[id]||'#a89ad9';
-  return '<svg viewBox="0 0 120 240" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="240" rx="12" fill="rgba(168,154,217,0.08)" stroke="'+c+'" stroke-width="2"/><circle cx="60" cy="55" r="28" fill="'+c+'" opacity="0.3"/><rect x="30" y="90" width="60" height="100" rx="8" fill="'+c+'" opacity="0.2"/><text x="60" y="60" text-anchor="middle" fill="'+c+'" font-size="14" font-weight="600">'+id+'</text><text x="60" y="130" text-anchor="middle" fill="'+c+'" font-size="11" opacity="0.6">'+(expr||'default')+'</text></svg>';
+  return '<svg viewBox="0 0 120 240" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="240" rx="12" fill="rgba(168,154,217,0.08)" stroke="'+c+'" stroke-width="2"/><circle cx="60" cy="55" r="28" fill="'+c+'" opacity="0.3"/><rect x="30" y="90" width="60" height="100" rx="8" fill="'+c+'" opacity="0.2"/><text x="60" y="60" text-anchor="middle" fill="'+c+'" font-size="14" font-weight="600">'+escapeHTML(id)+'</text><text x="60" y="130" text-anchor="middle" fill="'+c+'" font-size="11" opacity="0.6">'+escapeHTML(expr||'default')+'</text></svg>';
 }
 function getCharColor(id){var c={'girl':'#ec5b8e','boy':'#3b82f6','凛':'#a89ad9'};return c[id]||'#a89ad9'}
 
 // ===== 富文本渲染 =====
-function renderRichText(text){
-  if(!text)return '';
-  return text
-    .replace(/\{b\}/g,'<b>').replace(/\{\/b\}/g,'</b>')
-    .replace(/\{i\}/g,'<i>').replace(/\{\/i\}/g,'</i>')
-    .replace(/\{color=([^}]+)\}/g,'<span style="color:$1">').replace(/\{\/color\}/g,'</span>')
-    .replace(/\{size=([^}]+)\}/g,'<span style="font-size:$1px">').replace(/\{\/size\}/g,'</span>')
-    .replace(/\{s\}/g,'<span style="animation:screenShake .2s infinite;display:inline-block">').replace(/\{\/s\}/g,'</span>');
-}
+${renderRichText.toString()}
 
 // ===== 渲染 =====
 function render(){
@@ -189,11 +197,12 @@ function render(){
   var html='<div class="stage'+shakeClass+'" style="background:'+bg+'" onclick="advance()">';
 
   // 顶部栏
-  html+='<div class="topbar"><div style="display:flex;align-items:center;gap:.8rem"><span style="color:rgba(201,169,110,.6);font-size:.78rem">VN Lite</span><span class="title">'+(scene.title||'')+'</span></div><div class="actions"><span class="stat-info">'+mins+':'+String(secs).padStart(2,'0')+' · '+steps+'步</span><button onclick="event.stopPropagation();restart()">重玩</button></div></div>';
+  html+='<div class="topbar"><div style="display:flex;align-items:center;gap:.8rem"><span style="color:rgba(201,169,110,.6);font-size:.78rem">VN Lite</span><span class="title">'+escapeHTML(scene.title||'')+'</span></div><div class="actions"><span class="stat-info">'+mins+':'+String(secs).padStart(2,'0')+' · '+steps+'步</span><button onclick="event.stopPropagation();restart()">重玩</button></div></div>';
 
   // 粒子效果
   if(scene.particle&&scene.particle!=='none'){
-    html+='<div class="particle-layer particle-'+scene.particle+'"></div>';
+    var particle=safeEnum(scene.particle,['rain','snow','sakura','firefly'],'');
+    if(particle)html+='<div class="particle-layer particle-'+particle+'"></div>';
   }
 
   // 立绘
@@ -202,13 +211,14 @@ function render(){
     scene.characters.forEach(function(c){
       var transform=c.transform||{};
       var ts='';
-      if(transform.x||transform.y)ts+='translate('+(transform.x||0)+'px,'+(transform.y||0)+'px) ';
-      if(transform.scale)ts+='scale('+transform.scale+') ';
-      if(transform.rotate)ts+='rotate('+transform.rotate+'deg)';
+      if(transform.x||transform.y)ts+='translate('+safeNumber(transform.x,-10000,10000,0)+'px,'+safeNumber(transform.y,-10000,10000,0)+'px) ';
+      if(transform.scale)ts+='scale('+safeNumber(transform.scale,0,20,1)+') ';
+      if(transform.rotate)ts+='rotate('+safeNumber(transform.rotate,-3600,3600,0)+'deg)';
       var style='border-color:'+getCharColor(c.id);
       if(ts)style+=';transform:'+ts.trim();
-      if(transform.alpha!==undefined)style+=';opacity:'+transform.alpha;
-      html+='<div class="char pos-'+c.position+(c.entering?' entering':'')+'" style="'+style+'">'+getCharSVG(c.id,c.expression)+'</div>';
+      if(transform.alpha!==undefined)style+=';opacity:'+safeNumber(transform.alpha,0,1,1);
+      var charPosition=safeEnum(c.position,['left','center','right'],'center');
+      html+='<div class="char pos-'+charPosition+(c.entering?' entering':'')+'" style="'+style+'">'+getCharSVG(c.id,c.expression)+'</div>';
     });
     html+='</div>';
   }
@@ -217,7 +227,8 @@ function render(){
   if(scene.images&&scene.images.length>0){
     html+='<div class="image-overlays">';
     scene.images.forEach(function(img){
-      html+='<div class="img-overlay pos-'+(img.position||'center')+'"></div>';
+      var imagePosition=safeEnum(img.position,['left','center','right','top','bottom'],'center');
+      html+='<div class="img-overlay pos-'+imagePosition+'"></div>';
     });
     html+='</div>';
   }
@@ -232,7 +243,7 @@ function render(){
     html+='<div class="inventory-bar">';
     Object.entries(scene.inventory).forEach(function(entry){
       var item=entry[0],count=entry[1];
-      html+='<div class="inv-item"><span>'+item+'</span>'+(count>1?'<span class="inv-count">×'+count+'</span>':'')+'</div>';
+      html+='<div class="inv-item"><span>'+escapeHTML(item)+'</span>'+(count>1?'<span class="inv-count">×'+safeNumber(count,0,1000000,0)+'</span>':'')+'</div>';
     });
     html+='</div>';
   }
@@ -242,12 +253,14 @@ function render(){
     var achId=scene.achievementTriggered[0];
     var achDef=parsed.achievements&&parsed.achievements[achId];
     var achName=achDef?achDef.name:achId;
-    html+='<div class="achievement-popup"><span class="ach-popup-icon">🏆</span><div><div class="ach-popup-label">成就解锁</div><div class="ach-popup-name">'+achName+'</div></div></div>';
+    html+='<div class="achievement-popup"><span class="ach-popup-icon">🏆</span><div><div class="ach-popup-label">成就解锁</div><div class="ach-popup-name">'+escapeHTML(achName)+'</div></div></div>';
   }
 
   // 过渡效果
   if(scene.transition){
-    html+='<div class="transition-overlay '+scene.transition.type+'" style="animation-duration:'+scene.transition.duration+'s"></div>';
+    var transitionType=safeEnum(scene.transition.type,['dissolve','fade','slideleft','slideright'],'fade');
+    var transitionDuration=safeNumber(scene.transition.duration,0,60,.5);
+    html+='<div class="transition-overlay '+transitionType+'" style="animation-duration:'+transitionDuration+'s"></div>';
   }
 
   // 闪光特效
@@ -258,15 +271,15 @@ function render(){
   // 结局 / 选项 / 对话 / 输入
   if(scene.ended){
     html+='<div class="ending"><div class="ending-label">— 完 —</div>';
-    if(scene.endingText)html+='<div class="ending-text">'+scene.endingText+'</div>';
+    if(scene.endingText)html+='<div class="ending-text">'+escapeHTML(scene.endingText)+'</div>';
     html+='<div class="ending-playtime">游玩时长 '+mins+'分'+secs+'秒 · '+steps+' 步</div>';
     html+='<button class="ending-btn" onclick="event.stopPropagation();restart()">重新开始</button></div>';
   }else if(scene.inputRequest){
     html+='<div class="input-overlay" onclick="event.stopPropagation()"><div class="input-dialog">';
-    html+='<h3>'+scene.inputRequest.prompt+'</h3>';
-    html+='<input type="text" id="inputField" placeholder="'+(scene.inputRequest.defaultValue||'在此输入...')+'" autofocus onkeydown="if(event.key===\'Enter\')submitInput()"/>';
+    html+='<h3>'+escapeHTML(scene.inputRequest.prompt)+'</h3>';
+    html+='<input type="text" id="inputField" placeholder="'+escapeHTML(scene.inputRequest.defaultValue||'在此输入...')+'" autofocus onkeydown="if(event.key===\'Enter\')submitInput()"/>';
     if(scene.inputRequest.defaultValue){
-      html+='<div class="input-hint">默认值：'+scene.inputRequest.defaultValue+'</div>';
+      html+='<div class="input-hint">默认值：'+escapeHTML(scene.inputRequest.defaultValue)+'</div>';
     }
     html+='<div class="input-buttons">';
     if(scene.inputRequest.defaultValue){
@@ -276,12 +289,13 @@ function render(){
   }else if(scene.choices&&scene.choices.length>0){
     // 限时选项
     if(scene.timedChoice&&scene.timedChoice>0){
-      html+='<div class="timed-choice-label">⏱ '+scene.timedChoice+'秒</div>';
-      html+='<div class="timed-choice-bar"><div class="timed-choice-fill" style="animation-duration:'+scene.timedChoice+'s"></div></div>';
+      var timedChoice=safeNumber(scene.timedChoice,0,86400,0);
+      html+='<div class="timed-choice-label">⏱ '+timedChoice+'秒</div>';
+      html+='<div class="timed-choice-bar"><div class="timed-choice-fill" style="animation-duration:'+timedChoice+'s"></div></div>';
     }
     html+='<div class="choices">';
     scene.choices.forEach(function(opt,i){
-      html+='<button class="choice" onclick="event.stopPropagation();choose('+i+')">'+opt.text+'</button>';
+      html+='<button class="choice" onclick="event.stopPropagation();choose('+i+')">'+escapeHTML(opt.text)+'</button>';
     });
     html+='</div>';
   }else if(windowVisible){
@@ -289,13 +303,13 @@ function render(){
       html+='<div class="nvl-box" onclick="event.stopPropagation()">';
       scene.nvlBlocks.forEach(function(block){
         html+='<div class="nvl-line">';
-        if(block.speaker)html+='<span class="nvl-speaker">'+block.speaker+': </span>';
+        if(block.speaker)html+='<span class="nvl-speaker">'+escapeHTML(block.speaker)+': </span>';
         html+='<span>'+renderRichText(block.text)+'</span></div>';
       });
       html+='<div class="prompt">▼ 点击继续</div></div>';
     }else if(scene.dialogue){
       html+='<div class="dialogue-box" onclick="event.stopPropagation()">';
-      if(scene.dialogue.speaker)html+='<div class="speaker">'+scene.dialogue.speaker+'</div>';
+      if(scene.dialogue.speaker)html+='<div class="speaker">'+escapeHTML(scene.dialogue.speaker)+'</div>';
       html+='<div class="dialogue-text">'+renderRichText(scene.dialogue.text)+'</div>';
       html+='<div class="prompt">▼ 点击 / 空格继续</div></div>';
     }
@@ -426,6 +440,6 @@ export function downloadHTML(html: string, filename: string) {
 /** 导出并下载 */
 export function exportAndDownload(script: string) {
   const html = exportStandaloneHTML(script);
-  const title = extractTitle(script) || 'vn-lite-story';
+  const title = safeFilename(extractTitle(script));
   downloadHTML(html, `${title}.html`);
 }
